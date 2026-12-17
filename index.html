@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4×4 BINGO</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    background: #f3f5f3;
+    color: #333;
+}
+
+.container {
+    max-width: 650px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+h1 {
+    margin: 10px 0 15px;
+    font-size: 28px;
+    color: #315c43;
+}
+
+.id-display {
+    margin: 12px 0 20px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.status-area {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.status-item {
+    font-size: 15px;
+}
+
+.status-item strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 25px;
+    color: #315c43;
+}
+
+.input-section {
+    margin: 20px auto 25px;
+}
+
+.password-input {
+    width: min(100%, 300px);
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 16px;
+    text-align: center;
+}
+
+button {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 6px;
+    background: #477b58;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #356344;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+.result {
+    min-height: 28px;
+    margin: 12px 0;
+    font-weight: bold;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    width: 100%;
+    max-width: 520px;
+    margin: 20px auto 30px;
+}
+
+.cell {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    border: 2px solid #aab8ad;
+    border-radius: 8px;
+    font-size: 24px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.cell.filled {
+    background: #8fbd9d;
+    border-color: #568568;
+}
+
+.cell.bingo {
+    background: #f4d77d;
+    border-color: #d5a52d;
+}
+
+.password-section {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #d5ddd7;
+    border-radius: 10px;
+}
+
+.password-section h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    color: #315c43;
+}
+
+.password-count {
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+/* お題カード */
+
+.card-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    text-align: left;
+}
+
+.challenge-card {
+    min-width: 0;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    background: #f3f5f3;
+    border: 1px solid #cbd5cd;
+    border-radius: 8px;
+}
+
+.card-image-link {
+    display: block;
+    flex: 0 0 80px;
+    width: 80px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #dfe6e0;
+}
+
+.card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s;
+}
+
+.card-image-link:hover .card-image {
+    transform: scale(1.05);
+}
+
+.card-image-link.disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+.card-description {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #555;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.card-check {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #aab8ad;
+    border-radius: 4px;
+    background: #fff;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.challenge-card.completed .card-check {
+    background: #477b58;
+    border-color: #477b58;
+}
+
+.challenge-card.completed .card-check::after {
+    content: "✓";
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .board {
+        gap: 5px;
+    }
+
+    .cell {
+        border-radius: 5px;
+    }
+
+    .password-section {
+        padding: 13px;
+    }
+
+    .card-list {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .challenge-card {
+        min-height: 80px;
+    }
+
+    .card-image-link {
+        flex-basis: 104px;
+        width: 104px;
+        height: 64px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 id="title">チームのビンゴ盤</h1>
+
+    <div class="id-display">
+        ID：<span id="sessionId"></span>
+    </div>
+
+    <div class="status-area">
+        <div class="status-item">
+            残り回数
+            <strong id="remainingCount">16</strong>
+        </div>
+
+        <div class="status-item">
+            達成マス
+            <strong id="completedCount">0</strong>
+        </div>
+    </div>
+
+    <!-- パスワード入力フォーム -->
+    <div class="input-section">
+
+        <input
+            type="password"
+            id="passwordInput"
+            class="password-input"
+            placeholder="パスワードを入力"
+            autocomplete="off"
+        >
+
+        <button id="submitButton" onclick="checkPassword()">
+            決定
+        </button>
+
+        <div class="result" id="result"></div>
+
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <!-- お題一覧 -->
+    <div class="password-section">
+
+        <h2>CHALLENGE LIST</h2>
+
+        <div class="password-count">
+            達成済み：<span id="usedCount">0</span> / 16
+        </div>
+
+        <div class="card-list" id="cardList"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+// ==============================
+// パスワード設定
+// 01～16のカード順
+// ==============================
+
+const passwords = [
+    "Sp0tTh!s",
+    "S4G4sh!t",
+    "K1m4gUrE",
+    "W4k4S4g!",
+    "ga!UsV4N",
+    "1RyG4ckt",
+    "L!4R_0-X",
+    "tenragCF",
+    "Tr011Ey-",
+    "L0P0rr!t",
+    "Ch0cob0!",
+    "c0MM@nDA",
+    "4696S!nJ",
+    "Maj0r!tY",
+    "M1ndL!Nk",
+    "0maeNO1!"
+];
+
+// ==============================
+// カード設定
+// ==============================
+
+const cardData = [
+    { image: "h01.png", url: "01/h01.html", description: "間違いを探してパスワードをゲットしよう。" },
+    { image: "h02.png", url: "02/h02.html", description: "６月イベント『探してエオルゼア』より\n画像を見て現地に赴き答えを見つけよう。" },
+    { image: "h03.png", url: "03/h03.html", description: "１１月イベント『ＡＩ気まぐれバトル』より\n強さの計算問題。" },
+    { image: "h04.png", url: "04/h04.html", description: "えっ、ブラウザでもメイトリアークを…？" },
+    { image: "h05.png", url: "05/h05.html", description: "問おう……。\nうぬは、何のために闘う？" },
+    { image: "h06.png", url: "06/h06.html", description: "２月イベント『光の戦士格付けチェック』もとい\nTV番組『芸能人格付けチェック』より\n一流のヒカセンなら一流の審美眼を持っているはず。" },
+    { image: "h07.png", url: "07/h07.html", description: "３月イベント『ライアー〇✕クイズ』より\n問題文が正しいか間違っているか、完璧に判断しよう。" },
+    { image: "h08.png", url: "08/h08.html", description: "TV番組『真剣遊戯!THEバトルSHOW』より\n文字を並び替えてエオルゼアに関する言葉を見つけよう。\n※必ず１文字いらない文字が発生します。" },
+    { image: "h09.png", url: "09/h09.html", description: "TV番組『ネプリーグ』より\n多い、少ない、大きい、小さい…、正しい方を選ぼう。" },
+    { image: "h10.png", url: "10/h10.html", description: "レポリットが月面で競争をしたそうです。\n彼らの順位を当てよう。" },
+    { image: "h11.png", url: "11/h11.html", description: "チョコボがサベネアの野菜を盗み食いしたって…！？\n嘘を吐いてる犯人を探し出そう。" },
+    { image: "h12.png", url: "12/h12.html", description: "コマンダーシャークが５つの海に冒険に出ます。\n彼らの戦果を推理しよう。" },
+    { image: "h13.png", url: "13/h13.html", description: "４月イベント『爆釣 白黒真珠決戦』より\nナマズオ達にあのイベントをしてもらいました。" },
+    { image: "h14.png", url: null, description: "７月イベント『マジョリティゲーム』より\n多数派の意見を見つけ出そう。" },
+    { image: "h15.png", url: null, description: "８月イベント『MIND LINK』より\n「〇〇さんならコレを選ぶだろう…」を推理しよう。" },
+    { image: "h16.png", url: null, description: "１月イベント『メイトリアークReturns』より\n一番多くメイトリアークを釣ったらパスワードゲット。" }
+];
+
+// ==============================
+// ゲーム状態
+// ==============================
+
+let filled = Array(16).fill(false);
+let usedPasswords = Array(16).fill(false);
+
+// ==============================
+// チーム名入力
+// ==============================
+
+function setTeamName() {
+    const teamName = prompt("チーム名を入力してください");
+
+    document.getElementById("title").textContent =
+        teamName && teamName.trim()
+            ? "チーム" + teamName.trim() + "のビンゴ盤"
+            : "チームのビンゴ盤";
+}
+
+// ==============================
+// ランダムID生成
+// ==============================
+
+function generateSessionId() {
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let id = "";
+
+    for (let i = 0; i < 6; i++) {
+        id += characters.charAt(
+            Math.floor(Math.random() * characters.length)
+        );
+    }
+
+    return id;
+}
+
+// ==============================
+// ビンゴ盤作成
+// ==============================
+
+function createBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+
+    for (let i = 0; i < 16; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.id = "cell-" + i;
+
+        board.appendChild(cell);
+    }
+}
+
+// ==============================
+// お題カード作成
+// ==============================
+
+function createCardList() {
+    const list = document.getElementById("cardList");
+    list.innerHTML = "";
+
+    for (let i = 0; i < 16; i++) {
+        const data = cardData[i];
+
+        const card = document.createElement("div");
+        card.className = "challenge-card";
+        card.id = "card-" + i;
+
+        const imageLink = document.createElement("a");
+        imageLink.className = "card-image-link";
+
+        if (data.url) {
+            imageLink.href = data.url;
+            imageLink.target = "_blank";
+            imageLink.rel = "noopener noreferrer";
+        } else {
+            imageLink.classList.add("disabled");
+        }
+
+        const image = document.createElement("img");
+        image.className = "card-image";
+        image.src = data.image;
+        image.alt = "お題 " + (i + 1);
+
+        imageLink.appendChild(image);
+
+        const description = document.createElement("div");
+        description.className = "card-description";
+        description.textContent = data.description;
+
+        const check = document.createElement("div");
+        check.className = "card-check";
+        check.setAttribute("aria-label", "未達成");
+
+        card.append(imageLink, description, check);
+        list.appendChild(card);
+    }
+
+    updatePasswordCount();
+}
+
+// ==============================
+// 使用済み数の更新
+// ==============================
+
+function updatePasswordCount() {
+    const used = usedPasswords.filter(Boolean).length;
+
+    document.getElementById("usedCount").textContent = used;
+    document.getElementById("remainingCount").textContent = 16 - used;
+}
+
+// ==============================
+// 達成マス数の更新
+// ==============================
+
+function updateCompletedCount() {
+    const completed = filled.filter(Boolean).length;
+
+    document.getElementById("completedCount").textContent = completed;
+}
+
+// ==============================
+// パスワード確認
+// ==============================
+
+function checkPassword() {
+    const input = document.getElementById("passwordInput");
+    const result = document.getElementById("result");
+
+    const enteredPassword = input.value;
+
+    if (!enteredPassword) {
+        result.textContent = "パスワードを入力してください。";
+        return;
+    }
+
+    const passwordIndex = passwords.indexOf(enteredPassword);
+
+    if (passwordIndex === -1) {
+        result.textContent = "パスワードが違います。";
+        input.value = "";
+        return;
+    }
+
+    if (usedPasswords[passwordIndex]) {
+        result.textContent = "このパスワードは既に使用されています。";
+        input.value = "";
+        return;
+    }
+
+    if (filled.every(Boolean)) {
+        result.textContent = "すべてのマスが埋まっています。";
+        input.value = "";
+        return;
+    }
+
+    // 使用済みにする
+    usedPasswords[passwordIndex] = true;
+
+    // 対応するカードにチェック
+    const card = document.getElementById("card-" + passwordIndex);
+    card.classList.add("completed");
+    card.querySelector(".card-check").setAttribute("aria-label", "達成済み");
+
+    // 使用済み数を更新
+    updatePasswordCount();
+
+    // ランダムなマスを埋める
+    drawCell();
+
+    input.value = "";
+
+    result.textContent = "パスワード認証成功！";
+
+    // 全パスワード使用時
+    if (usedPasswords.every(Boolean) || filled.every(Boolean)) {
+        document.getElementById("submitButton").disabled = true;
+        input.disabled = true;
+        result.textContent = "すべてのパスワードを使用しました！";
+    }
+}
+
+// ==============================
+// ランダムなマスを埋める
+// ==============================
+
+function drawCell() {
+    const unfilledCells = [];
+
+    for (let i = 0; i < 16; i++) {
+        if (!filled[i]) {
+            unfilledCells.push(i);
+        }
+    }
+
+    if (unfilledCells.length === 0) {
+        return;
+    }
+
+    const randomIndex = Math.floor(
+        Math.random() * unfilledCells.length
+    );
+
+    const cellIndex = unfilledCells[randomIndex];
+
+    filled[cellIndex] = true;
+
+    document.getElementById("cell-" + cellIndex).classList.add("filled");
+
+    updateCompletedCount();
+
+    checkBingo();
+}
+
+// ==============================
+// ビンゴ判定
+// ==============================
+
+function checkBingo() {
+
+    const lines = [
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+        [8, 9, 10, 11],
+        [12, 13, 14, 15],
+
+        [0, 4, 8, 12],
+        [1, 5, 9, 13],
+        [2, 6, 10, 14],
+        [3, 7, 11, 15],
+
+        [0, 5, 10, 15],
+        [3, 6, 9, 12]
+    ];
+
+    const bingoCells = new Set();
+
+    for (const line of lines) {
+        if (line.every(index => filled[index])) {
+            line.forEach(index => bingoCells.add(index));
+        }
+    }
+
+    for (let i = 0; i < 16; i++) {
+        const cell = document.getElementById("cell-" + i);
+        cell.classList.toggle("bingo", bingoCells.has(i));
+    }
+}
+
+// ==============================
+// Enterキーでパスワード確認
+// ==============================
+
+document.getElementById("passwordInput").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            checkPassword();
+        }
+    }
+);
+
+// ==============================
+// 初期化
+// ==============================
+
+setTeamName();
+
+document.getElementById("sessionId").textContent =
+    generateSessionId();
+
+createBoard();
+createCardList();
+updateCompletedCount();
+
+</script>
+
+</body>
+</html>
