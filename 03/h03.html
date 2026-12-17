@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI気まぐれバトル｜最終強さ計算</title>
+<style>
+:root{
+  --bg:#0b1020; --panel:#141d31; --panel2:#1a2740; --line:#31415f;
+  --text:#edf3ff; --muted:#aab8d0; --gold:#e8c77a; --blue:#83b8ff;
+  --red:#f08d8d; --green:#8dd6b0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--text);
+  background:radial-gradient(ellipse at top,#1b2b49 0%,#0b1020 58%);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;
+  line-height:1.7;
+}
+.wrap{width:min(980px,calc(100% - 32px));margin:0 auto;padding:38px 0 72px}
+header{text-align:center;padding:18px 0 28px}
+.eyebrow{font-size:.76rem;letter-spacing:.22em;color:var(--gold);font-weight:700}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.25;margin:10px 0;color:#fff}
+.lead{color:var(--muted);margin:0}
+.panel{
+  background:linear-gradient(145deg,rgba(26,39,64,.96),rgba(17,26,44,.96));
+  border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;
+  box-shadow:0 12px 35px rgba(0,0,0,.18)
+}
+h2{font-size:1.25rem;margin:0 0 14px;color:var(--gold)}
+h3{font-size:1.08rem;margin:0}
+p{margin:.45em 0}
+.small{font-size:.9rem;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+a{color:#a9ccff;text-decoration:none}
+a:hover{text-decoration:underline}
+.link-pill{display:inline-block;border:1px solid #476184;background:#101a2d;padding:8px 12px;border-radius:999px;font-size:.9rem}
+.cycle{display:grid;grid-template-columns:1fr;gap:9px;margin:18px auto 8px;max-width:560px}
+.cycle-step{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}
+.cycle-arrow{font-size:.88rem;color:var(--muted);font-weight:700;white-space:nowrap}
+.attr{padding:13px 8px;border-radius:12px;border:1px solid var(--line);font-weight:800}
+.attr.chaos{background:#3a2636;border-color:#8c536a;color:#ffc2d2}
+.attr.order{background:#24334c;border-color:#5578a8;color:#c8ddff}
+.attr.balance{background:#3a3525;border-color:#8b7849;color:#ffe6a3}
+.arrow{font-size:.9rem;color:var(--muted)}
+.rules-note{text-align:center;color:var(--muted);font-size:.9rem}
+.question{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:15px;background:rgba(8,14,26,.45)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.qnum{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#263a5a;color:var(--gold);font-weight:900}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.fighter{background:#111b2d;border:1px solid #2c3c59;border-radius:12px;padding:14px;min-width:0}
+.fighter .name{font-weight:800;font-size:1.04rem}
+.support{margin-top:8px;padding-top:8px;border-top:1px solid #2c3c59;color:var(--gold);font-weight:700}
+.vs{align-self:center;color:var(--muted);font-size:.8rem;font-weight:800;letter-spacing:.12em}
+.answer-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.answer{background:#101a2b;border:1px solid #2b3b58;border-radius:10px;padding:12px}
+.answer label{display:block;font-size:.87rem;color:var(--muted);margin-bottom:6px}
+select{
+  width:100%;background:#0b1424;color:#fff;border:1px solid #506482;border-radius:8px;
+  padding:11px 12px;font-size:1rem
+}
+.actions{text-align:center;padding:12px 0 4px}
+button{
+  border:0;border-radius:999px;padding:13px 34px;background:linear-gradient(135deg,#e9ce8b,#c99d4d);
+  color:#1a1a1a;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 7px 20px #0005
+}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9bc6ff;outline-offset:3px}
+#result{display:none;margin-top:18px;padding:18px;border-radius:14px;text-align:center}
+#result.fail{display:block;background:#351e28;border:1px solid #995064}
+#result.success{display:block;background:#17372f;border:1px solid #4b9d7e}
+.password{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:900;letter-spacing:.12em;color:#a5f0c8;margin:8px 0}
+footer{text-align:center;color:#74839c;font-size:.8rem;margin-top:30px}
+@media(max-width:640px){
+ .wrap{width:min(100% - 22px,980px);padding-top:20px}
+ .panel{padding:16px}
+ .match{grid-template-columns:1fr}
+ .vs{padding:0;text-align:center}
+ .answer-row{grid-template-columns:1fr}
+ .cycle{gap:8px}
+ .cycle-step{gap:6px}
+ .cycle-arrow{font-size:.76rem}
+ .attr{font-size:.85rem;padding:10px 4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">FC GARNET · SPECIAL CHALLENGE</div>
+  <h1>AI気まぐれバトル<br>最終強さ計算</h1>
+  <p class="lead">5つの対戦を読み解き、サポート適用後の最終的な強さを答えよう。</p>
+</header>
+
+<section class="panel">
+  <h2>イベント資料・キャラクター紹介</h2>
+  <p class="small">ステータスやサポートカードの効果は、以下の資料を参照してください。</p>
+  <div class="links">
+    <a class="link-pill" href="https://holiav.github.io/november2026-event/" target="_blank" rel="noopener">イベント概要・プレイガイド ↗</a>
+    <a class="link-pill" href="https://holiav.github.io/november2026-event/A_k7m2q9.html" target="_blank" rel="noopener">星影のアトリエ ↗</a>
+    <a class="link-pill" href="https://holiav.github.io/november2026-event/B_v4x8n3.html" target="_blank" rel="noopener">蒼天の守護者 ↗</a>
+    <a class="link-pill" href="https://holiav.github.io/november2026-event/C_p6r2w5.html" target="_blank" rel="noopener">混沌の残響 ↗</a>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>属性の三すくみ</h2>
+  <p class="small">有利な属性は、サポートカードの処理後に強さが＋2されます。</p>
+  <div class="cycle" aria-label="混沌は秩序に有利、秩序は均衡に有利、均衡は混沌に有利">
+    <div class="cycle-step"><div class="attr chaos">混沌</div><div class="cycle-arrow">有利 →</div><div class="attr order">秩序</div></div>
+    <div class="cycle-step"><div class="attr order">秩序</div><div class="cycle-arrow">有利 →</div><div class="attr balance">均衡</div></div>
+    <div class="cycle-step"><div class="attr balance">均衡</div><div class="cycle-arrow">有利 →</div><div class="attr chaos">混沌</div></div>
+  </div>
+  <p class="rules-note">矢印の先に対して有利。属性有利なら強さ＋2。</p>
+  <p class="small">※「モモラ・モラ」など、属性相性を無効化する効果もあります。カードの処理順に注意して計算してください。</p>
+</section>
+
+<section class="panel">
+  <h2>回答方法</h2>
+  <p>各キャラクターについて、サポートカードと属性相性を処理した後の<strong>最終的な強さ</strong>を選択してください。</p>
+  <p class="small">全5問・10か所を入力してから「回答チェック」を押してください。全問正解した場合のみ、パスワードが表示されます。誤答した問題は個別に表示されません。</p>
+</section>
+
+<form id="quizForm" autocomplete="off">
+
+  <!-- 第1問 -->
+  <section class="panel">
+    <h2>第1問</h2>
+    <div class="question">
+      <div class="qhead"><span class="qnum">01</span></div>
+      <div class="match">
+        <div class="fighter">
+          <div class="name">Mako Shinshu</div>
+          <div class="support">サポート：ブラッドバス</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">Mattun Leonhart</div>
+          <div class="support">サポート：剛力の薬</div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <div class="answer"><label for="q1a">Mako Shinshu の最終強さ</label><select id="q1a" name="q1a" required><option value="">選択してください</option></select></div>
+        <div class="answer"><label for="q1b">Mattun Leonhart の最終強さ</label><select id="q1b" name="q1b" required><option value="">選択してください</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第2問 -->
+  <section class="panel">
+    <h2>第2問</h2>
+    <div class="question">
+      <div class="qhead"><span class="qnum">02</span></div>
+      <div class="match">
+        <div class="fighter">
+          <div class="name">Disene Diozesm</div>
+          <div class="support">サポート：モモラ・モラ</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">TenTen Bebephoque</div>
+          <div class="support">サポート：剛力の薬</div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <div class="answer"><label for="q2a">Disene Diozesm の最終強さ</label><select id="q2a" name="q2a" required><option value="">選択してください</option></select></div>
+        <div class="answer"><label for="q2b">TenTen Bebephoque の最終強さ</label><select id="q2b" name="q2b" required><option value="">選択してください</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第3問 -->
+  <section class="panel">
+    <h2>第3問</h2>
+    <div class="question">
+      <div class="qhead"><span class="qnum">03</span></div>
+      <div class="match">
+        <div class="fighter">
+          <div class="name">Novembre Swarovski</div>
+          <div class="support">サポート：ウエポンブレイク</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">Katy Kobayashi</div>
+          <div class="support">サポート：ゾディアックウェポン</div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <div class="answer"><label for="q3a">Novembre Swarovski の最終強さ</label><select id="q3a" name="q3a" required><option value="">選択してください</option></select></div>
+        <div class="answer"><label for="q3b">Katy Kobayashi の最終強さ</label><select id="q3b" name="q3b" required><option value="">選択してください</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第4問 -->
+  <section class="panel">
+    <h2>第4問</h2>
+    <div class="question">
+      <div class="qhead"><span class="qnum">04</span></div>
+      <div class="match">
+        <div class="fighter">
+          <div class="name">Shun Whiterock</div>
+          <div class="support">サポート：ビエルゴのハンマー</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">Cid Wheeler</div>
+          <div class="support">サポート：ぶんどる</div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <div class="answer"><label for="q4a">Shun Whiterock の最終強さ</label><select id="q4a" name="q4a" required><option value="">選択してください</option></select></div>
+        <div class="answer"><label for="q4b">Cid Wheeler の最終強さ</label><select id="q4b" name="q4b" required><option value="">選択してください</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第5問 -->
+  <section class="panel">
+    <h2>第5問</h2>
+    <div class="question">
+      <div class="qhead"><span class="qnum">05</span></div>
+      <div class="match">
+        <div class="fighter">
+          <div class="name">Sazh Katzroy</div>
+          <div class="support">サポート：ヘヴィスチルアーマー</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">Cid Raines</div>
+          <div class="support">サポート：リプライザル</div>
+        </div>
+      </div>
+      <div class="answer-row">
+        <div class="answer"><label for="q5a">Sazh Katzroy の最終強さ</label><select id="q5a" name="q5a" required><option value="">選択してください</option></select></div>
+        <div class="answer"><label for="q5b">Cid Raines の最終強さ</label><select id="q5b" name="q5b" required><option value="">選択してください</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="submit">回答チェック</button>
+    <div id="result" role="status" aria-live="polite"></div>
+  </div>
+</form>
+
+<footer>FC GARNET · AI気まぐれバトル</footer>
+</div>
+
+<script>
+const fields = ["q1a","q1b","q2a","q2b","q3a","q3b","q4a","q4b","q5a","q5b"];
+
+const answers = {
+  q1a:12, q1b:7,
+  q2a:8,  q2b:9,
+  q3a:9,  q3b:10,
+  q4a:11, q4b:7,
+  q5a:7,  q5b:10
+};
+
+for (const id of fields) {
+  const select = document.getElementById(id);
+  for (let n=1; n<=15; n++) {
+    const option = document.createElement("option");
+    option.value = String(n);
+    option.textContent = String(n);
+    select.appendChild(option);
+  }
+}
+
+document.getElementById("quizForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const result = document.getElementById("result");
+  const incomplete = fields.some(id => !document.getElementById(id).value);
+
+  result.className = "";
+
+  if (incomplete) {
+    result.textContent = "未回答の項目があります。10か所すべて選択してください。";
+    result.classList.add("fail");
+    result.style.display = "block";
+    return;
+  }
+
+  const correct = fields.every(
+    id => Number(document.getElementById(id).value) === answers[id]
+  );
+
+  result.replaceChildren();
+
+  if (correct) {
+    result.classList.add("success");
+
+    const title = document.createElement("strong");
+    title.textContent = "全問正解！";
+
+    const note = document.createElement("p");
+    note.textContent = "見事、すべての最終強さを導き出しました。";
+
+    const pass = document.createElement("div");
+    pass.className = "password";
+    pass.textContent = "K1m4gUrE";
+
+    const caption = document.createElement("p");
+    caption.textContent = "このパスワードをビンゴ盤に入力してください。";
+
+    result.append(title, note, pass, caption);
+  } else {
+    result.classList.add("fail");
+    result.textContent = "残念。全問正解ではありません。資料を確認して、もう一度挑戦してください。";
+  }
+
+  result.style.display = "block";
+  result.scrollIntoView({behavior:"smooth", block:"center"});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>調査隊の氷結</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 30px 15px 45px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffffff 0%, #f3fbff 30%, #dcecf5 65%, #c5dce9 100%);
+    color: #304b60;
+    font-family: "Yu Gothic", Meiryo, sans-serif;
+    text-align: center;
+    min-height: 100vh;
+  }
+
+  .game {
+    max-width: 580px;
+    margin: auto;
+    padding: 25px;
+    background:
+      linear-gradient(145deg, rgba(255,255,255,.9), rgba(225,241,250,.94));
+    border: 2px solid #a9c9dc;
+    border-radius: 14px;
+    box-shadow:
+      0 8px 25px rgba(73, 111, 139, 0.18),
+      inset 0 0 25px rgba(255, 255, 255, 0.9);
+  }
+
+  h1 {
+    color: #456b87;
+    font-size: 1.7rem;
+    margin: 0 0 18px;
+    text-shadow: 0 1px 2px #ffffff;
+  }
+
+  .step {
+    color: #527d99;
+    font-weight: bold;
+    margin: 0 0 18px;
+    min-height: 1.5em;
+  }
+
+  /* 凍った湖面のグリッド */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+    margin: 18px auto 22px;
+    padding: 13px;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.98), transparent 35%),
+      radial-gradient(ellipse at 85% 85%, rgba(255,255,255,.8), transparent 40%),
+      repeating-linear-gradient(
+        125deg,
+        transparent 0px,
+        transparent 35px,
+        rgba(255,255,255,.4) 36px,
+        transparent 39px
+      ),
+      linear-gradient(145deg, #edf8fc, #c7e0ed 55%, #e7f5fa);
+    border: 2px solid #b5d0df;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 18px rgba(255,255,255,.95),
+      0 4px 12px rgba(83,127,153,.15);
+  }
+
+  /* 氷に開いた四角い釣り穴 */
+  .panel {
+    position: relative;
+    aspect-ratio: 1;
+    min-width: 0;
+    overflow: hidden;
+    border: 4px solid #dff3fc;
+    border-radius: 9px;
+    background:
+      radial-gradient(ellipse at 18% 17%, rgba(255,255,255,.75) 0%, transparent 12%),
+      radial-gradient(ellipse at 82% 25%, rgba(167,235,255,.35) 0%, transparent 20%),
+      radial-gradient(ellipse at 55% 85%, rgba(10,55,91,.4) 0%, transparent 35%),
+
+      radial-gradient(ellipse at 35% 40%,
+        transparent 0%, transparent 17%,
+        rgba(180,235,255,.35) 18%,
+        transparent 20%,
+        transparent 28%,
+        rgba(180,235,255,.25) 29%,
+        transparent 31%),
+
+      radial-gradient(ellipse at 75% 65%,
+        transparent 0%, transparent 12%,
+        rgba(180,235,255,.3) 13%,
+        transparent 15%,
+        transparent 23%,
+        rgba(180,235,255,.2) 24%,
+        transparent 26%),
+
+      repeating-linear-gradient(
+        165deg,
+        transparent 0px,
+        transparent 9px,
+        rgba(184,237,255,.12) 10px,
+        transparent 12px,
+        transparent 19px
+      ),
+
+      linear-gradient(145deg, #145477, #267fa6 45%, #0d456b 100%);
+
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.4),
+      inset 0 3px 12px rgba(0,25,50,.45),
+      0 0 0 2px #a8cddd,
+      0 3px 5px rgba(54,93,117,.25);
+
+    cursor: pointer;
+    padding: 0;
+    transition: filter .15s, transform .15s;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    width: 65%;
+    height: 3px;
+    left: 12%;
+    top: 28%;
+    border-radius: 50%;
+    background: rgba(222,249,255,.55);
+    transform: rotate(-24deg);
+    box-shadow:
+      0 12px 0 rgba(181,235,255,.2),
+      35px 25px 0 rgba(222,249,255,.25);
+    pointer-events: none;
+  }
+
+  .panel::after {
+    content: "";
+    position: absolute;
+    width: 35%;
+    height: 2px;
+    right: 8%;
+    bottom: 24%;
+    border-radius: 50%;
+    background: rgba(220,248,255,.4);
+    transform: rotate(-20deg);
+    box-shadow:
+      -20px -10px 0 rgba(181,235,255,.2),
+      -8px 9px 0 rgba(181,235,255,.18);
+    pointer-events: none;
+  }
+
+  .panel:hover:not(:disabled) {
+    filter: brightness(1.18);
+    transform: translateY(-2px);
+  }
+
+  .panel:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .panel:disabled {
+    cursor: default;
+  }
+
+  /* 発見した魚の画像 */
+  .panel img {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+  }
+
+  .panel.hit {
+    background: linear-gradient(145deg, #c4edfa, #5ba6c9);
+    border-color: #f0fcff;
+    box-shadow:
+      0 0 12px rgba(126,196,226,.75),
+      0 0 0 2px #a8cddd;
+  }
+
+  .panel.clear {
+    background: linear-gradient(145deg, #fff3ce, #e5c77e);
+    border-color: #fff8dc;
+    box-shadow:
+      0 0 16px rgba(230,196,116,.8),
+      0 0 0 2px #d2b76d;
+  }
+
+  .status {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(221,239,248,.9);
+    border: 1px solid #a9c9dc;
+    border-radius: 8px;
+    color: #405e74;
+    line-height: 1.7;
+    font-size: .95rem;
+    letter-spacing: .08em;
+  }
+
+  .result {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(255,250,231,.95);
+    border: 1px solid #d6bd7c;
+    border-radius: 10px;
+    color: #5d543b;
+  }
+
+  .result h2 {
+    color: #96752e;
+    margin: 0 0 10px;
+  }
+
+  .password {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 10px 24px;
+    background: #edf6fa;
+    border: 1px dashed #b99b50;
+    border-radius: 7px;
+    color: #8a6c2b;
+    font-size: 1.4rem;
+    font-weight: bold;
+    letter-spacing: .1em;
+    user-select: all;
+  }
+
+  @media (max-width: 420px) {
+    .game {
+      padding: 16px 10px;
+    }
+
+    .grid {
+      gap: 6px;
+      padding: 8px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>調査隊の氷結</h1>
+
+  <div class="step" id="step">
+    大物の気配を探そう！
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="status" id="status">
+    釣り穴を選んで釣り糸を垂らしてみよう。
+  </div>
+
+  <div class="result" id="result">
+    <h2>メイトリアークを釣り上げた！</h2>
+    <p>見事、大物を釣り上げた！</p>
+    <p>パスワードはこちら！</p>
+    <div class="password">W4k4S4g!</div>
+  </div>
+
+</div>
+
+<script>
+  const grid = document.getElementById("grid");
+  const status = document.getElementById("status");
+  const step = document.getElementById("step");
+  const result = document.getElementById("result");
+
+  let firstHit;
+  let secondHit;
+  let phase;
+  let cleared = false;
+  let resetting = false;
+  let processing = false;
+  let resetTimer = null;
+
+  // 1回目の探索で発生する4種類のハズレ結果
+  const missResults = [
+    { message: "何もかからなかった…", image: null },
+    { message: "餌だけ取られてしまったようだ…", image: null },
+    { message: "ランプマリモを釣り上げた", image: "hazure1.png" },
+    { message: "ニメーヤトラウトを釣り上げた", image: "hazure2.png" }
+  ];
+
+  // 一時的にハズレ画像を表示するパネル
+  let missIndex = null;
+  let missImage = null;
+
+  // 上下左右の隣接パネルを取得
+  function neighbors(index) {
+    const row = Math.floor(index / 5);
+    const col = index % 5;
+    const result = [];
+
+    if (row > 0) result.push(index - 5);
+    if (row < 2) result.push(index + 5);
+    if (col > 0) result.push(index - 1);
+    if (col < 4) result.push(index + 1);
+
+    return result;
+  }
+
+  // ゲーム開始・自動リセット
+  function startGame() {
+    if (resetTimer !== null) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
+
+    firstHit = Math.floor(Math.random() * 15);
+
+    const candidates = neighbors(firstHit);
+
+    secondHit = candidates[
+      Math.floor(Math.random() * candidates.length)
+    ];
+
+    phase = 1;
+    cleared = false;
+    resetting = false;
+    processing = false;
+    missIndex = null;
+    missImage = null;
+
+    result.style.display = "none";
+
+    step.textContent = "大物の気配を探そう！";
+    status.textContent =
+      "釣り穴を選んで釣り糸を垂らしてみよう。";
+
+    drawGrid();
+  }
+
+  // パネルの描画
+  function drawGrid() {
+    grid.innerHTML = "";
+
+    for (let i = 0; i < 15; i++) {
+      const button = document.createElement("button");
+      button.className = "panel";
+      button.setAttribute(
+        "aria-label",
+        `${i + 1}番目の釣り穴`
+      );
+
+      // 1つ目の当たり
+      if (i === firstHit && phase > 1) {
+        button.classList.add("hit");
+
+        const image = document.createElement("img");
+        image.src = "gekishin.png";
+        image.alt = "激震";
+
+        button.appendChild(image);
+      }
+
+      // 1回目のハズレで魚が釣れた場合、一時的に画像を表示
+      if (i === missIndex && missImage) {
+        const image = document.createElement("img");
+        image.src = missImage;
+        image.alt = "";
+        button.appendChild(image);
+      }
+
+      // 2つ目の当たり
+      if (cleared && i === secondHit) {
+        button.classList.remove("hit");
+        button.classList.add("clear");
+
+        const image = document.createElement("img");
+        image.src = "nushi.png";
+        image.alt = "メイトリアーク";
+
+        button.appendChild(image);
+      }
+
+      button.disabled = cleared || resetting || processing;
+
+      button.addEventListener("click", () => {
+        inspect(i);
+      });
+
+      grid.appendChild(button);
+    }
+  }
+
+  // 判定処理
+  function judge(index) {
+
+    // 1回目の当たりを探している段階
+    if (phase === 1) {
+
+      if (index === firstHit) {
+        phase = 2;
+
+        step.textContent = "近くにヌシがいるかも…？";
+        status.textContent =
+          "激震！！！ 大物の予感…";
+
+        processing = false;
+        drawGrid();
+
+      } else {
+        // 4パターンから毎回ランダムに選択
+        const miss = missResults[
+          Math.floor(Math.random() * missResults.length)
+        ];
+
+        status.textContent = miss.message;
+        missIndex = index;
+        missImage = miss.image;
+
+        // 魚が釣れた結果なら、クリックした釣り穴に画像を表示
+        drawGrid();
+
+        // 1秒後に演出を消し、通常の水面に戻す
+        setTimeout(() => {
+          missIndex = null;
+          missImage = null;
+
+          status.textContent =
+            "釣り穴を選んで釣り糸を垂らしてみよう。";
+
+          processing = false;
+          drawGrid();
+
+        }, 1000);
+      }
+
+      return;
+    }
+
+    // 2回目の当たりを探している段階
+    if (phase === 2) {
+
+      if (index === secondHit) {
+        cleared = true;
+
+        step.textContent = "大物を釣り上げた！";
+        status.textContent =
+          "メイトリアークを釣り上げた！！！";
+
+        result.style.display = "block";
+
+        processing = false;
+        drawGrid();
+
+        result.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
+        });
+
+      } else {
+        resetting = true;
+
+        status.textContent =
+          "釣り針にかかった魚に逃げられてしまった……";
+
+        processing = false;
+        drawGrid();
+
+        // メッセージを表示してから再配置
+        resetTimer = setTimeout(() => {
+          resetTimer = null;
+          startGame();
+
+          status.textContent =
+            "魚に逃げられてしまった。もう一度大物を探そう！";
+
+        }, 1500);
+      }
+    }
+  }
+
+  // 釣り穴を調べる
+  function inspect(index) {
+    if (cleared || resetting || processing) return;
+
+    processing = true;
+    status.textContent = "";
+    drawGrid();
+
+    let dots = 0;
+
+    // 0.1秒ごとに三点リーダーを1つずつ表示
+    const waiting = setInterval(() => {
+      dots++;
+      status.textContent = "…".repeat(dots);
+
+      // 5個表示したら判定
+      if (dots >= 5) {
+        clearInterval(waiting);
+        judge(index);
+      }
+
+    }, 100);
+  }
+
+  // 初回起動
+  startGame();
+</script>
+
+</body>
+</html>

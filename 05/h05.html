@@ -1,0 +1,830 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ガイウス・ヴァン・バエサル</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #000;
+    color: #e8e5df;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    border: 1px solid #a99a70;
+    background: #171813;
+    color: #e8dfc6;
+    padding: 13px 32px;
+    cursor: pointer;
+    letter-spacing: .12em;
+    transition: background .2s, border-color .2s;
+}
+
+button:hover {
+    background: #393321;
+    border-color: #e0c98b;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+/* 共通画面 */
+
+.screen {
+    min-height: 100vh;
+    width: 100%;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* スタート画面 */
+
+#startScreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+
+#startScreen button {
+    min-width: 180px;
+    font-size: 22px;
+}
+
+/* 演説画面 */
+
+#speechScreen {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at center, #202027 0%, #0c0d12 65%, #050609 100%);
+}
+
+/* ガイウス背景画像 */
+
+.speech-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.25;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#speechScreen::before,
+#speechScreen::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 17vh;
+    z-index: 2;
+    pointer-events: none;
+}
+
+#speechScreen::before {
+    top: 0;
+    background: linear-gradient(#08090d, transparent);
+}
+
+#speechScreen::after {
+    bottom: 0;
+    background: linear-gradient(transparent, #08090d);
+}
+
+#speechText {
+    position: absolute;
+    top: 100vh;
+    left: 0;
+    width: 100%;
+    padding: 0 22px;
+    text-align: center;
+    white-space: pre-line;
+    font-size: clamp(19px, 3vw, 29px);
+    line-height: 2.1;
+    letter-spacing: .08em;
+    will-change: transform;
+    animation: scrollUp 30s linear forwards;
+    z-index: 1;
+}
+
+@keyframes scrollUp {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(calc(-100% - 100vh));
+    }
+}
+
+/* クイズ画面 */
+
+#quizScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 9vh 22px 40px;
+    background:
+        radial-gradient(ellipse at center, #202027 0%, #0c0d12 65%, #050609 100%);
+}
+
+.question-count {
+    color: #b7a879;
+    letter-spacing: .2em;
+    margin-bottom: 28px;
+    font-family: sans-serif;
+    font-size: 14px;
+}
+
+.question-context {
+    width: min(800px, 100%);
+    text-align: center;
+    font-size: clamp(17px, 2.5vw, 23px);
+    line-height: 2.2;
+    white-space: pre-line;
+}
+
+.question-context .blank {
+    color: #e3c77e;
+    font-weight: bold;
+}
+
+/* カウントダウン */
+
+#countdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 150px;
+    margin: 12px 0 0;
+    color: #a52b2b;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Times New Roman", serif;
+    font-size: clamp(76px, 12vw, 108px);
+    font-weight: bold;
+    line-height: 1;
+    letter-spacing: .04em;
+    text-shadow:
+        0 0 8px rgba(180, 0, 0, .8),
+        0 0 22px rgba(120, 0, 0, .65),
+        0 0 45px rgba(80, 0, 0, .45);
+    animation: countdownPulse 1s ease-in-out infinite;
+    user-select: none;
+}
+
+@keyframes countdownPulse {
+    0%, 100% {
+        opacity: .8;
+        text-shadow:
+            0 0 8px rgba(180, 0, 0, .7),
+            0 0 22px rgba(120, 0, 0, .5),
+            0 0 45px rgba(80, 0, 0, .35);
+    }
+    50% {
+        opacity: 1;
+        text-shadow:
+            0 0 12px rgba(220, 0, 0, .9),
+            0 0 28px rgba(150, 0, 0, .75),
+            0 0 55px rgba(100, 0, 0, .55);
+    }
+}
+
+.question-label {
+    margin-top: 18px;
+    color: #b7a879;
+    letter-spacing: .15em;
+}
+
+.answer-area {
+    display: flex;
+    gap: 10px;
+    width: min(460px, 100%);
+    margin-top: 18px;
+}
+
+.answer-area input {
+    flex: 1;
+    min-width: 0;
+    background: #17181d;
+    color: #fff;
+    border: 1px solid #6c6758;
+    padding: 13px;
+    text-align: center;
+    font-size: 18px;
+    border-radius: 0;
+}
+
+.feedback {
+    min-height: 35px;
+    margin-top: 22px;
+    color: #d9c78e;
+    text-align: center;
+}
+
+/* 結果画面 */
+
+#resultScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background:
+        radial-gradient(ellipse at center, #202027 0%, #0c0d12 65%, #050609 100%);
+}
+
+#resultTitle {
+    font-size: clamp(27px, 5vw, 40px);
+    letter-spacing: .15em;
+    font-weight: normal;
+}
+
+.result-message {
+    font-size: 18px;
+    line-height: 2;
+    margin: 25px 0 35px;
+    white-space: pre-line;
+}
+
+.password-label {
+    color: #a9a59d;
+    letter-spacing: .2em;
+    font-family: sans-serif;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.password {
+    color: #e3c77e;
+    font-family: sans-serif;
+    font-size: 32px;
+    letter-spacing: .12em;
+    margin-bottom: 35px;
+}
+
+#resultScreen.failure #resultTitle {
+    color: #c66c63;
+}
+
+#resultScreen.success #resultTitle {
+    color: #e3c77e;
+}
+
+@media (max-width: 600px) {
+    #speechText {
+        padding: 0 14px;
+        font-size: 19px;
+    }
+
+    .question-context {
+        font-size: 17px;
+    }
+
+    #countdown {
+        height: 125px;
+        font-size: 76px;
+    }
+
+    .answer-area {
+        flex-direction: column;
+    }
+
+    .answer-area button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- スタート画面 -->
+<section id="startScreen" class="screen">
+    <button onclick="startSpeech()">スタート</button>
+</section>
+
+<!-- 演説画面 -->
+<section id="speechScreen" class="screen hidden">
+    <img src="ガイウス.png" class="speech-background" alt="">
+    <div id="speechText"></div>
+</section>
+
+<!-- クイズ画面 -->
+<section id="quizScreen" class="screen hidden">
+    <div class="question-count" id="questionCount">
+        QUESTION 1 / 5
+    </div>
+
+    <div class="question-context" id="questionContext"></div>
+
+    <div id="countdown">10</div>
+
+    <div class="question-label">ここに入る言葉は？</div>
+
+    <div class="answer-area">
+        <input
+            id="answerInput"
+            type="text"
+            autocomplete="off"
+            placeholder="答えを入力"
+        >
+        <button id="answerButton" onclick="submitAnswer()">回答</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+</section>
+
+<!-- 結果画面 -->
+<section id="resultScreen" class="screen hidden">
+    <h1 id="resultTitle"></h1>
+    <div class="result-message hidden" id="resultMessage"></div>
+
+    <div id="passwordArea" class="hidden">
+        <div class="password-label">PASSWORD</div>
+        <div class="password">ga!UsV4N</div>
+    </div>
+
+    <button id="resultButton" onclick="resultAction()"></button>
+</section>
+
+<script>
+/* ========================================
+   演説本文
+======================================== */
+
+const speech = `問おう……。
+うぬは、何のために闘う？
+
+ならば、聞こう……。
+このエオルゼアに、真実はあるのか？
+
+虚偽で塗り固められた共存。
+欺瞞によって造られた街。
+瞞着するために語られる神。
+欺瞞に満ちたエオルゼアに、真実はあるのか。
+
+蛮神の出現に「人」は恐れ慄き、
+恐怖を拭うために「人」が戦う。
+……おかしいとは思わぬか。
+
+この地を護るという「エオルゼア十二神」。
+己の守護神と仰ぐなら、ふたたび呼び降ろすがいい。
+あの「カルテノー」の時のように。
+
+そして、神を呼ぶ代償として、
+クリスタルを喰わせ、エーテルを吸わせればいい！
+
+うぬ等は気づいているはずだ。
+十二神もまた、蛮神に過ぎない……と。
+その力に頼れば、地は滅ぶ……と。
+
+この真実を知ってもなお、
+愚かな民が、偽りの神に縋るのは何故か。
+賢人ルイゾワまでもが、神に縋ったのは何故か。
+
+長が、王が、為政者が、
+力無き弱者だからに他ならん！
+
+人の世は、人によって支配されてこそ、初めて存在価値がある。
+人は太古より、他者との争いで自己を鍛え、
+奪うことで富み、支配することで栄えてきた。
+
+つまり、争いの果てに、
+強者が弱者を導く先にこそ、未来があるのだ！
+
+力無き弱者が民を導くゆえに、
+偽りの神が呼ばれ、地は枯れ、命は死に絶える。
+
+ならば、力有る者が支配すればよい。
+欺瞞に満ちたこの地で、愚かな民を救うための真実は、
+この一点のみに他ならない。
+
+「英雄」と呼ばれる貴様たちを倒し、
+我が力を天下に示そうぞ！
+
+エオルゼアの真なる王としての力を！
+そして、エオルゼアは新生するのだ！
+
+力有る我が手によって！`;
+
+
+/* ========================================
+   問題データ 全18問
+   before / line / after / answer
+======================================== */
+
+const questions = [
+    {
+        before: "このエオルゼアに、真実はあるのか？",
+        line: "[???]で塗り固められた共存。",
+        after: "欺瞞によって造られた街。",
+        answer: "虚偽"
+    },
+    {
+        before: "虚偽で塗り固められた共存。",
+        line: "[???]によって造られた街。",
+        after: "瞞着するために語られる神。",
+        answer: "欺瞞"
+    },
+    {
+        before: "欺瞞によって造られた街。",
+        line: "[???]するために語られる神。",
+        after: "欺瞞に満ちたエオルゼアに、真実はあるのか。",
+        answer: "瞞着"
+    },
+    {
+        before: "瞞着するために語られる神。",
+        line: "[???]に満ちたエオルゼアに、真実はあるのか。",
+        after: "蛮神の出現に「人」は恐れ慄き、",
+        answer: "欺瞞"
+    },
+    {
+        before: "欺瞞に満ちたエオルゼアに、真実はあるのか。",
+        line: "[???]の出現に「人」は恐れ慄き、",
+        after: "恐怖を拭うために「人」が戦う。",
+        answer: "蛮神"
+    },
+    {
+        before: "……おかしいとは思わぬか。",
+        line: "この地を護るという「エオルゼア[???]」。",
+        after: "己の守護神と仰ぐなら、ふたたび呼び降ろすがいい。",
+        answer: "十二神"
+    },
+    {
+        before: "己の守護神と仰ぐなら、ふたたび呼び降ろすがいい。",
+        line: "あの「[???]」の時のように。",
+        after: "そして、神を呼ぶ代償として、",
+        answer: "カルテノー"
+    },
+    {
+        before: "そして、神を呼ぶ代償として、",
+        line: "[???]を喰わせ、エーテルを吸わせればいい！",
+        after: "うぬ等は気づいているはずだ。",
+        answer: "クリスタル"
+    },
+    {
+        before: "そして、神を呼ぶ代償として、",
+        line: "クリスタルを喰わせ、[???]を吸わせればいい！",
+        after: "うぬ等は気づいているはずだ。",
+        answer: "エーテル"
+    },
+    {
+        before: "うぬ等は気づいているはずだ。",
+        line: "[???]もまた、蛮神に過ぎない……と。",
+        after: "その力に頼れば、地は滅ぶ……と。",
+        answer: "十二神"
+    },
+    {
+        before: "うぬ等は気づいているはずだ。",
+        line: "十二神もまた、[???]に過ぎない……と。",
+        after: "その力に頼れば、地は滅ぶ……と。",
+        answer: "蛮神"
+    },
+    {
+        before: "賢人ルイゾワまでもが、神に縋ったのは何故か。",
+        line: "長が、王が、[???]が、",
+        after: "力無き弱者だからに他ならん！",
+        answer: "為政者"
+    },
+    {
+        before: "長が、王が、為政者が、",
+        line: "力無き[???]だからに他ならん！",
+        after: "人の世は、人によって支配されてこそ、初めて存在価値がある。",
+        answer: "弱者"
+    },
+    {
+        before: "つまり、争いの果てに、",
+        line: "強者が[???]を導く先にこそ、未来があるのだ！",
+        after: "力無き弱者が民を導くゆえに、",
+        answer: "弱者"
+    },
+    {
+        before: "強者が弱者を導く先にこそ、未来があるのだ！",
+        line: "力無き[???]が民を導くゆえに、",
+        after: "偽りの神が呼ばれ、地は枯れ、命は死に絶える。",
+        answer: "弱者"
+    },
+    {
+        before: "ならば、力有る者が支配すればよい。",
+        line: "[???]に満ちたこの地で、愚かな民を救うための真実は、",
+        after: "この一点のみに他ならない。",
+        answer: "欺瞞"
+    },
+    {
+        before: "この一点のみに他ならない。",
+        line: "「[???]」と呼ばれる貴様たちを倒し、",
+        after: "我が力を天下に示そうぞ！",
+        answer: "英雄"
+    },
+    {
+        before: "エオルゼアの真なる王としての力を！",
+        line: "そして、エオルゼアは[???]するのだ！",
+        after: "力有る我が手によって！",
+        answer: "新生"
+    }
+];
+
+
+/* ========================================
+   進行管理
+======================================== */
+
+let selectedQuestions = [];
+let currentQuestion = 0;
+let answering = false;
+let phase = "start";
+
+let countdownValue = 10;
+let countdownInterval = null;
+
+
+/* ========================================
+   タイマー管理
+======================================== */
+
+function stopCountdown() {
+    if (countdownInterval !== null) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+}
+
+
+function startCountdown() {
+    stopCountdown();
+
+    countdownValue = 10;
+
+    const countdown = document.getElementById("countdown");
+    countdown.textContent = countdownValue;
+
+    countdownInterval = setInterval(() => {
+        if (phase !== "quiz" || answering) {
+            stopCountdown();
+            return;
+        }
+
+        countdownValue--;
+
+        countdown.textContent = countdownValue;
+
+        if (countdownValue <= 0) {
+            stopCountdown();
+            answering = true;
+
+            document.getElementById("answerInput").disabled = true;
+            document.getElementById("answerButton").disabled = true;
+
+            showResult(false);
+        }
+    }, 1000);
+}
+
+
+/* ========================================
+   画面切り替え
+======================================== */
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.add("hidden");
+    });
+
+    document.getElementById(id).classList.remove("hidden");
+}
+
+
+/* ========================================
+   演説開始
+======================================== */
+
+function startSpeech() {
+    stopCountdown();
+
+    phase = "speech";
+    showScreen("speechScreen");
+
+    const text = document.getElementById("speechText");
+
+    text.textContent = speech;
+    text.style.animation = "none";
+
+    // アニメーションを確実にリセット
+    void text.offsetWidth;
+
+    text.style.animation = "scrollUp 30s linear forwards";
+
+    text.onanimationend = () => {
+        if (phase !== "speech") return;
+
+        // 最後の文字が画面外へ抜けた後、余韻を置く
+        setTimeout(() => {
+            if (phase === "speech") {
+                startQuiz();
+            }
+        }, 2000);
+    };
+}
+
+
+/* ========================================
+   クイズ開始
+======================================== */
+
+function startQuiz() {
+    stopCountdown();
+
+    phase = "quiz";
+    currentQuestion = 0;
+    answering = false;
+
+    // 18問から重複なしで5問抽選
+    selectedQuestions = [...questions]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 5);
+
+    showQuestion();
+}
+
+
+function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+/* ========================================
+   問題表示
+======================================== */
+
+function showQuestion() {
+    stopCountdown();
+
+    phase = "quiz";
+    answering = false;
+
+    const q = selectedQuestions[currentQuestion];
+
+    document.getElementById("questionCount").textContent =
+        `QUESTION ${currentQuestion + 1} / 5`;
+
+    document.getElementById("questionContext").innerHTML =
+        `${escapeHtml(q.before)}\n` +
+        `<span class="blank">${escapeHtml(q.line)}</span>\n` +
+        `${escapeHtml(q.after)}`;
+
+    const input = document.getElementById("answerInput");
+    input.value = "";
+    input.disabled = false;
+
+    document.getElementById("answerButton").disabled = false;
+    document.getElementById("feedback").textContent = "";
+
+    showScreen("quizScreen");
+
+    // 問題表示と同時に10秒カウントダウン開始
+    startCountdown();
+
+    input.focus();
+}
+
+
+/* ========================================
+   回答判定
+======================================== */
+
+function submitAnswer() {
+    if (phase !== "quiz" || answering) return;
+
+    const input = document.getElementById("answerInput");
+    const answer = input.value.trim();
+
+    if (!answer) return;
+
+    // 回答した時点でタイマー停止
+    stopCountdown();
+
+    answering = true;
+    input.disabled = true;
+    document.getElementById("answerButton").disabled = true;
+
+    if (answer === selectedQuestions[currentQuestion].answer) {
+        document.getElementById("feedback").textContent = "……正解だ。";
+
+        currentQuestion++;
+
+        setTimeout(() => {
+            if (currentQuestion >= 5) {
+                showResult(true);
+            } else {
+                showQuestion();
+            }
+        }, 1000);
+
+    } else {
+        document.getElementById("feedback").textContent = "……違う。";
+
+        setTimeout(() => {
+            showResult(false);
+        }, 1000);
+    }
+}
+
+
+/* ========================================
+   結果表示
+======================================== */
+
+function showResult(success) {
+    stopCountdown();
+
+    phase = "result";
+
+    const screen = document.getElementById("resultScreen");
+    const title = document.getElementById("resultTitle");
+    const message = document.getElementById("resultMessage");
+    const password = document.getElementById("passwordArea");
+    const button = document.getElementById("resultButton");
+
+    screen.classList.remove("success", "failure");
+
+    // 補足メッセージは表示しない
+    message.textContent = "";
+    message.classList.add("hidden");
+
+    if (success) {
+        screen.classList.add("success");
+
+        title.textContent = "見事だ。";
+
+        password.classList.remove("hidden");
+        button.textContent = "戻る";
+
+    } else {
+        screen.classList.add("failure");
+
+        title.textContent = "愚かな……。";
+
+        password.classList.add("hidden");
+        button.textContent = "再チャレンジ";
+    }
+
+    showScreen("resultScreen");
+}
+
+
+/* ========================================
+   結果画面のボタン
+======================================== */
+
+function resultAction() {
+    if (phase === "result") {
+        const success = !document
+            .getElementById("resultScreen")
+            .classList.contains("failure");
+
+        if (success) {
+            phase = "start";
+            showScreen("startScreen");
+        } else {
+            startSpeech();
+        }
+    }
+}
+
+
+/* Enterキーで回答 */
+
+document.getElementById("answerInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        submitAnswer();
+    }
+});
+</script>
+
+</body>
+</html>

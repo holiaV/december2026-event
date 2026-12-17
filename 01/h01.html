@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>間違い探し</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 30px 16px 50px;
+    background: #101d1a;
+    color: #f5f0df;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    line-height: 1.7;
+    background-image:
+      radial-gradient(circle at 10% 10%, #244536 0, transparent 35%),
+      radial-gradient(circle at 90% 85%, #3b2028 0, transparent 35%);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 35px;
+    padding: 20px 10px;
+    border-bottom: 1px solid #806b43;
+  }
+
+  h1 {
+    color: #e8c978;
+    font-size: 2rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    text-shadow: 0 0 18px rgba(232, 201, 120, 0.25);
+  }
+
+  h1::before {
+    content: "❄ ";
+    color: #e8e5d9;
+  }
+
+  h1::after {
+    content: " ❄";
+    color: #e8e5d9;
+  }
+
+  .subtitle {
+    color: #d5cdb8;
+    font-size: 0.95rem;
+  }
+
+  .intro {
+    background: #20372d;
+    border: 1px solid #a58b50;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .intro strong {
+    color: #f0cf7a;
+  }
+
+  .question {
+    background: #1d3029;
+    border: 1px solid #526b55;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .question h2 {
+    color: #e8c978;
+    font-size: 1.3rem;
+    margin: 0 0 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #695c3e;
+  }
+
+  .question h2::before {
+    content: "🎄 ";
+  }
+
+  /* 画像は縦並び */
+  .image-pair {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* 16:9の画像を最大720pxで表示 */
+  .image-frame {
+    width: 100%;
+    max-width: 720px;
+    background: #14201c;
+    border: 1px solid #8b794e;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .image-frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .image-label {
+    display: block;
+    color: #e5d8b9;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .answer-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 5px;
+  }
+
+  .answer-area label {
+    font-weight: bold;
+    color: #e9dfc9;
+  }
+
+  select {
+    background: #14201c;
+    color: #fff;
+    border: 1px solid #a58b50;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-size: 1rem;
+    min-width: 130px;
+  }
+
+  select:focus {
+    outline: 2px solid #d7b96e;
+    outline-offset: 2px;
+  }
+
+  .check-button,
+  .answer-button {
+    display: block;
+    margin: 30px auto 0;
+    padding: 14px 35px;
+    border: 1px solid #e0bd76;
+    border-radius: 8px;
+    background: #a6323b;
+    color: #fff8e8;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .check-button:hover,
+  .answer-button:hover {
+    background: #c34a4f;
+    transform: translateY(-2px);
+  }
+
+  .answer-button {
+    display: none;
+    background: #a58b50;
+    color: #171d18;
+  }
+
+  .answer-button:hover {
+    background: #c5a969;
+  }
+
+  .result {
+    display: none;
+    margin-top: 30px;
+    padding: 25px;
+    background: #20372d;
+    border: 1px solid #c4a45b;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .result h2 {
+    color: #e8c978;
+    margin-top: 0;
+  }
+
+  .result-message {
+    font-size: 1.05rem;
+    margin: 12px 0;
+  }
+
+  .password {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 24px;
+    background: #14201c;
+    border: 1px dashed #e8c978;
+    border-radius: 8px;
+    color: #f0cf7a;
+    font-size: 1.4rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    user-select: all;
+  }
+
+  .wrong {
+    color: #f0a5a5;
+  }
+
+  .correct {
+    color: #a9dfb2;
+  }
+
+  /* 正解画像エリア */
+  .answers {
+    display: none;
+    margin-top: 30px;
+  }
+
+  .answers h2 {
+    color: #e8c978;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .answer-question {
+    background: #20372d;
+    border: 1px solid #a58b50;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .answer-question h3 {
+    color: #e8c978;
+    margin: 0 0 15px;
+  }
+
+  .answer-question img {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    border: 1px solid #8b794e;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 20px 10px 35px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+    }
+
+    .question {
+      padding: 15px;
+    }
+
+    .image-frame {
+      padding: 5px;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <h1>間違い探し</h1>
+    <div class="subtitle">よく見比べて、違うところを探し出そう！</div>
+  </header>
+
+  <div class="intro">
+    それぞれのスクリーンショットを見比べて、<strong>違っている箇所がいくつあるか</strong>答えてください。<br>
+    全3問、最後の問題は細かいところまで見れるように拡大推奨。
+  </div>
+
+  <!-- 第1問 -->
+  <section class="question">
+    <h2>第1問</h2>
+
+    <div class="image-pair">
+      <div class="image-frame">
+        <span class="image-label">A</span>
+        <img src="mistake_q1_a.png" alt="第1問 A">
+      </div>
+
+      <div class="image-frame">
+        <span class="image-label">B</span>
+        <img src="mistake_q1_b.png" alt="第1問 B">
+      </div>
+    </div>
+
+    <div class="answer-area">
+      <label for="q1">違っている箇所の数：</label>
+      <select id="q1">
+        <option value="">選択してください</option>
+        <option value="1">1か所</option>
+        <option value="2">2か所</option>
+        <option value="3">3か所</option>
+        <option value="4">4か所</option>
+        <option value="5">5か所</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 第2問 -->
+  <section class="question">
+    <h2>第2問</h2>
+
+    <div class="image-pair">
+      <div class="image-frame">
+        <span class="image-label">A</span>
+        <img src="mistake_q2_a.png" alt="第2問 A">
+      </div>
+
+      <div class="image-frame">
+        <span class="image-label">B</span>
+        <img src="mistake_q2_b.png" alt="第2問 B">
+      </div>
+    </div>
+
+    <div class="answer-area">
+      <label for="q2">違っている箇所の数：</label>
+      <select id="q2">
+        <option value="">選択してください</option>
+        <option value="1">1か所</option>
+        <option value="2">2か所</option>
+        <option value="3">3か所</option>
+        <option value="4">4か所</option>
+        <option value="5">5か所</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 第3問 -->
+  <section class="question">
+    <h2>第3問</h2>
+
+    <div class="image-pair">
+      <div class="image-frame">
+        <span class="image-label">A</span>
+        <img src="mistake_q3_a.png" alt="第3問 A">
+      </div>
+
+      <div class="image-frame">
+        <span class="image-label">B</span>
+        <img src="mistake_q3_b.png" alt="第3問 B">
+      </div>
+    </div>
+
+    <div class="answer-area">
+      <label for="q3">違っている箇所の数：</label>
+      <select id="q3">
+        <option value="">選択してください</option>
+        <option value="1">1か所</option>
+        <option value="2">2か所</option>
+        <option value="3">3か所</option>
+        <option value="4">4か所</option>
+        <option value="5">5か所</option>
+      </select>
+    </div>
+  </section>
+
+  <button class="check-button" onclick="checkAnswers()">
+    🎁 回答する 🎁
+  </button>
+
+  <!-- 結果表示 -->
+  <div class="result" id="result">
+    <h2 id="result-title"></h2>
+    <div class="result-message" id="result-message"></div>
+    <div id="password-area"></div>
+
+    <button class="answer-button" id="answer-button" onclick="showAnswers()">
+      答えを表示
+    </button>
+  </div>
+
+  <!-- 正解画像 -->
+  <div class="answers" id="answers">
+    <h2>🎄 正解発表 🎄</h2>
+
+    <div class="answer-question">
+      <h3>第1問の答え</h3>
+      <img src="mistake_a1.png" alt="第1問の正解">
+    </div>
+
+    <div class="answer-question">
+      <h3>第2問の答え</h3>
+      <img src="mistake_a2.png" alt="第2問の正解">
+    </div>
+
+    <div class="answer-question">
+      <h3>第3問の答え</h3>
+      <img src="mistake_a3.png" alt="第3問の正解">
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 正解設定
+  const correctAnswers = {
+    q1: "3",
+    q2: "4",
+    q3: "3"
+  };
+
+  function checkAnswers() {
+    const answers = {
+      q1: document.getElementById("q1").value,
+      q2: document.getElementById("q2").value,
+      q3: document.getElementById("q3").value
+    };
+
+    const result = document.getElementById("result");
+    const title = document.getElementById("result-title");
+    const message = document.getElementById("result-message");
+    const passwordArea = document.getElementById("password-area");
+    const answerButton = document.getElementById("answer-button");
+    const answersArea = document.getElementById("answers");
+
+    result.style.display = "block";
+    passwordArea.innerHTML = "";
+    answerButton.style.display = "none";
+    answersArea.style.display = "none";
+
+    // 未回答チェック
+    if (Object.values(answers).some(value => value === "")) {
+      title.textContent = "未回答の問題があります";
+      message.textContent =
+        "3問すべてに回答してから、もう一度お試しください。";
+      message.className = "result-message wrong";
+
+      result.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+      return;
+    }
+
+    // 全問正解チェック
+    const allCorrect = Object.keys(correctAnswers).every(
+      key => answers[key] === correctAnswers[key]
+    );
+
+    if (allCorrect) {
+      title.textContent = "全問正解！";
+      message.textContent =
+        "お見事！すべての間違いを見つけました！";
+      message.className = "result-message correct";
+
+      passwordArea.innerHTML =
+        '<p>パスワードはこちら！</p>' +
+        '<div class="password">Sp0tTh!s</div>';
+
+      answerButton.style.display = "block";
+
+    } else {
+      title.textContent = "残念！";
+      message.textContent =
+        "まだ間違いがあるようです。もう一度スクリーンショットを見比べてみましょう！";
+      message.className = "result-message wrong";
+    }
+
+    result.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+
+  // 正解画像を表示
+  function showAnswers() {
+    const answersArea = document.getElementById("answers");
+
+    answersArea.style.display = "block";
+
+    answersArea.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+</script>
+
+</body>
+</html>

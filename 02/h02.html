@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>探してエオルゼア</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px 50px;
+      font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+      color: #405344;
+      background: linear-gradient(135deg, #edf5e9, #f8f5e9);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 35px;
+      padding: 30px 20px;
+      background: #fffdf5;
+      border: 2px solid #d5e2c9;
+      border-radius: 18px;
+      box-shadow: 0 4px 12px rgba(74, 102, 73, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #527653;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+    }
+
+    header p {
+      margin: 0;
+      color: #82947b;
+      font-size: 1rem;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: #fdfcf4;
+      border-left: 5px solid #9dbb88;
+      border-radius: 8px;
+      line-height: 1.8;
+    }
+
+    .question {
+      margin-bottom: 28px;
+      padding: 24px;
+      background: #fffdf7;
+      border: 1px solid #d9e4d0;
+      border-radius: 14px;
+      box-shadow: 0 3px 10px rgba(74, 102, 73, 0.06);
+    }
+
+    .question h2 {
+      margin: 0 0 16px;
+      color: #64845c;
+      font-size: 1.25rem;
+      border-bottom: 2px solid #e1ead9;
+      padding-bottom: 10px;
+    }
+
+    .prompt {
+      margin: 0 0 18px;
+      line-height: 1.9;
+      font-size: 1rem;
+      color: #465648;
+    }
+
+    .question img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 18px;
+      border-radius: 10px;
+      border: 1px solid #e1e5d9;
+    }
+
+    .answer-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #617b5b;
+    }
+
+    .question input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #cbd9c2;
+      border-radius: 8px;
+      background: #fff;
+      color: #405344;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .question input:focus {
+      border-color: #86a878;
+      box-shadow: 0 0 0 3px rgba(134, 168, 120, 0.18);
+    }
+
+    .submit-area {
+      text-align: center;
+      margin-top: 35px;
+    }
+
+    button {
+      padding: 14px 42px;
+      border: none;
+      border-radius: 30px;
+      background: #75966b;
+      color: white;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(74, 102, 73, 0.18);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    button:hover {
+      background: #5e8055;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #result {
+      display: none;
+      margin-top: 30px;
+      padding: 24px;
+      text-align: center;
+      background: #fffdf5;
+      border: 2px solid #d5e2c9;
+      border-radius: 14px;
+      line-height: 1.8;
+      box-shadow: 0 4px 12px rgba(74, 102, 73, 0.08);
+    }
+
+    #result.success {
+      border-color: #9dbb88;
+    }
+
+    #result.error {
+      border-color: #d8b5a8;
+    }
+
+    .password {
+      margin-top: 18px;
+      padding: 16px;
+      background: #edf5e9;
+      border-radius: 10px;
+      color: #527653;
+    }
+
+    .password strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      color: #3f6842;
+      user-select: all;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 12px 35px;
+      }
+
+      header {
+        padding: 24px 14px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .question {
+        padding: 18px;
+      }
+
+      .question h2 {
+        font-size: 1.15rem;
+      }
+
+      button {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>探してエオルゼア</h1>
+      <p>冒険の手掛かりを見つけ出そう！</p>
+    </header>
+
+    <div class="intro">
+      それぞれの画像を手掛かりに、エオルゼアの世界を探索しましょう。<br>
+      画像に隠された情報を見つけ出し、答えを入力してください。
+    </div>
+
+    <!-- 第1問 -->
+    <section class="question">
+      <h2>お題①</h2>
+
+      <p class="prompt">
+        高地ラノシアのどこかにいるこのよろずやが売っている、
+        最も値段が高い装備アイテムの名前は？
+      </p>
+
+      <img src="search_q1.png" alt="第1問の画像">
+
+      <label class="answer-label" for="q1">回答</label>
+      <input
+        type="text"
+        id="q1"
+        placeholder="答えを入力してください"
+        autocomplete="off"
+      >
+    </section>
+
+    <!-- 第2問 -->
+    <section class="question">
+      <h2>お題②</h2>
+
+      <p class="prompt">
+        南部森林のどこかで並んでいる武具商人と防具商人。<br>
+        防具商人の方が売っているベルベティーンターバンの初期染色カラーは？
+      </p>
+
+      <img src="search_q2.png" alt="第2問の画像">
+
+      <label class="answer-label" for="q2">回答</label>
+      <input
+        type="text"
+        id="q2"
+        placeholder="答えを入力してください"
+        autocomplete="off"
+      >
+    </section>
+
+    <!-- 第3問 -->
+    <section class="question">
+      <h2>お題③</h2>
+
+      <p class="prompt">
+        南ザナラーンのどこかにいるこの商人達。<br>
+        このよろずやの隣に立ってる白髪の老人の名前は？
+      </p>
+
+      <img src="search_q3.png" alt="第3問の画像">
+
+      <label class="answer-label" for="q3">回答</label>
+      <input
+        type="text"
+        id="q3"
+        placeholder="答えを入力してください"
+        autocomplete="off"
+      >
+    </section>
+
+    <div class="submit-area">
+      <button type="button" onclick="checkAnswers()">
+        回答する
+      </button>
+    </div>
+
+    <div id="result"></div>
+
+  </div>
+
+  <script>
+    // 正解設定
+    const correctAnswers = {
+      q1: "オールドギザルメ",
+      q2: "ミッドナイトブルー",
+      q3: "アルファン"
+    };
+
+    // 全問正解時に表示するパスワード
+    const password = "S4G4sh!t";
+
+    function checkAnswers() {
+      const q1 = document.getElementById("q1").value.trim();
+      const q2 = document.getElementById("q2").value.trim();
+      const q3 = document.getElementById("q3").value.trim();
+
+      const result = document.getElementById("result");
+
+      const answers = {
+        q1: q1,
+        q2: q2,
+        q3: q3
+      };
+
+      const unanswered = Object.values(answers).some(
+        answer => answer === ""
+      );
+
+      const allCorrect = Object.keys(correctAnswers).every(
+        key => answers[key] === correctAnswers[key]
+      );
+
+      result.style.display = "block";
+      result.className = "";
+
+      if (unanswered) {
+        result.classList.add("error");
+        result.innerHTML = `
+          <strong>まだ回答していない問題があります。</strong><br>
+          すべての問題に回答してください。
+        `;
+      } else if (allCorrect) {
+        result.classList.add("success");
+        result.innerHTML = `
+          <strong>全問正解！おめでとうございます！</strong><br>
+          すべての手掛かりを見つけ出しました！
+
+          <div class="password">
+            最終パスワード
+            <strong>${password}</strong>
+          </div>
+        `;
+      } else {
+        result.classList.add("error");
+        result.innerHTML = `
+          <strong>残念！まだ正解ではありません。</strong><br>
+          もう一度、手掛かりを確認してみましょう。
+        `;
+      }
+
+      result.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+  </script>
+</body>
+</html>
