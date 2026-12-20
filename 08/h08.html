@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>並び替えクイズ</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --panel: rgba(13, 23, 42, .96);
+      --panel-2: #172844;
+      --gold: #e4bd62;
+      --gold-light: #ffe5a0;
+      --cyan: #69d9e8;
+      --text: #f5f6fa;
+      --muted: #aebbd0;
+      --danger: #ff6f78;
+      --success: #7ce0b0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(36, 103, 143, .34), transparent 48%),
+        radial-gradient(ellipse at 100% 100%, rgba(117, 54, 110, .18), transparent 42%),
+        linear-gradient(145deg, #070b14 0%, #101a2d 52%, #090d19 100%);
+      color: var(--text);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .2;
+      background:
+        linear-gradient(115deg, transparent 0 46%, rgba(105, 217, 232, .12) 46.1% 46.3%, transparent 46.4% 100%),
+        linear-gradient(65deg, transparent 0 68%, rgba(228, 189, 98, .12) 68.1% 68.25%, transparent 68.35% 100%);
+    }
+
+    .app {
+      position: relative;
+      width: min(100%, 720px);
+      text-align: center;
+    }
+
+    .panel {
+      position: relative;
+      padding: clamp(22px, 5vw, 42px);
+      border: 1px solid rgba(105, 217, 232, .5);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(27, 48, 76, .35), transparent 36%),
+        linear-gradient(160deg, rgba(17, 31, 54, .98), rgba(8, 15, 29, .98));
+      box-shadow:
+        0 22px 70px rgba(0, 0, 0, .52),
+        inset 0 0 35px rgba(55, 145, 177, .08),
+        0 0 24px rgba(49, 168, 194, .08);
+    }
+
+    .panel::before,
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      pointer-events: none;
+    }
+
+    .panel::before {
+      top: 7px;
+      left: 7px;
+      border-top: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+
+    .panel::after {
+      right: 7px;
+      bottom: 7px;
+      border-right: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .34em;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      color: var(--gold-light);
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      letter-spacing: .13em;
+      text-shadow: 0 0 22px rgba(228, 189, 98, .2);
+    }
+
+    .description {
+      color: var(--muted);
+      line-height: 1.9;
+      margin: 0 auto 26px;
+    }
+
+    button {
+      border: 1px solid var(--gold-light);
+      border-radius: 4px;
+      padding: 13px 42px;
+      color: #101a2a;
+      background: linear-gradient(110deg, #f5d98f, #c49a45);
+      box-shadow: 0 5px 0 #785b27, 0 0 22px rgba(228, 189, 98, .15);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+
+    button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 #785b27; }
+    button:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.5); }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    .hidden { display: none !important; }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .question-count {
+      color: var(--cyan);
+      letter-spacing: .1em;
+    }
+
+    .timer {
+      min-width: 112px;
+      padding: 9px 14px;
+      border: 1px solid rgba(228, 189, 98, .65);
+      border-radius: 4px;
+      color: var(--gold-light);
+      background: rgba(0, 0, 0, .28);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 0 14px rgba(228, 189, 98, .06);
+    }
+
+    .timer.warning {
+      color: #fff;
+      border-color: var(--danger);
+      background: rgba(128, 22, 39, .35);
+      animation: pulse .55s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 1; box-shadow: 0 0 0 rgba(255, 111, 120, 0); }
+      to { opacity: .72; box-shadow: 0 0 18px rgba(255, 111, 120, .25); }
+    }
+
+    /* 問題文字 */
+    .prompt {
+      margin: 8px 0 22px;
+      padding: 8px 0 12px;
+      color: #fff3d0;
+      font-size: clamp(2rem, 8vw, 3.7rem);
+      font-weight: 900;
+      letter-spacing: .02em;
+      line-height: 1.35;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .12em;
+      text-shadow: 0 0 18px rgba(105, 217, 232, .22), 0 3px 0 rgba(0, 0, 0, .5);
+    }
+
+    .prompt-char {
+      display: inline-block;
+      white-space: pre;
+      will-change: transform, opacity;
+    }
+
+    /* 失敗時の赤い発光 */
+    .prompt.failing .prompt-char {
+      color: var(--danger);
+      text-shadow:
+        0 0 8px rgba(255, 65, 80, .9),
+        0 0 22px rgba(255, 40, 60, .75);
+    }
+
+    .image-frame {
+      position: relative;
+      width: min(100%, 340px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(105, 217, 232, .62);
+      border-radius: 5px;
+      background:
+        linear-gradient(135deg, rgba(105, 217, 232, .07), transparent 45%),
+        #080f1c;
+      box-shadow: 0 0 0 4px rgba(105, 217, 232, .045), 0 10px 30px rgba(0, 0, 0, .35);
+    }
+
+    .image-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* モザイク演出用Canvas */
+    .mosaic-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .image-placeholder {
+      padding: 20px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: .9rem;
+    }
+
+    .answer-area {
+      width: min(100%, 440px);
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--cyan);
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #536985;
+      border-radius: 4px;
+      background: #080f1b;
+      color: var(--text);
+      font-size: 1.15rem;
+      text-align: center;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, .35);
+    }
+
+    .submit-wrap { margin-top: 18px; text-align: center; }
+
+    .feedback {
+      min-height: 1.6em;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .feedback.failure {
+      color: var(--danger);
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: .12em;
+      text-shadow: 0 0 12px rgba(255, 65, 80, .5);
+    }
+
+    .result-title {
+      margin: 0 0 14px;
+      font-size: clamp(2.2rem, 8vw, 3.5rem);
+      letter-spacing: .16em;
+      text-shadow: 0 0 24px currentColor;
+    }
+
+    .result-title.success { color: var(--success); }
+    .result-title.failure { color: var(--danger); }
+
+    .result-message {
+      margin: 0 auto 26px;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    .password-reward {
+      margin: 0 auto 26px;
+      padding: 16px 18px;
+      width: min(100%, 380px);
+      border: 1px solid rgba(228, 189, 98, .75);
+      border-radius: 4px;
+      background: linear-gradient(135deg, rgba(228, 189, 98, .12), rgba(105, 217, 232, .06));
+      box-shadow: 0 0 24px rgba(228, 189, 98, .08);
+    }
+
+    .password-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold-light);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .password-value {
+      color: #fff;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-weight: 900;
+      letter-spacing: .16em;
+      user-select: text;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .panel { padding: 22px 16px; }
+      .topline { font-size: .9rem; }
+      .timer { min-width: 100px; }
+      .image-frame { width: min(100%, 300px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="start-screen" class="panel">
+      <div class="eyebrow">THE BATTLE SHOW / SPECIAL GAME</div>
+      <h1>並び替えクイズ</h1>
+      <p class="description">
+        表示された言葉から、１文字取り除き並び替えて<br>
+        FF14に関係する5文字の答えを入力してください。<br>
+        1問の制限時間は20秒。間違えると即失敗です。
+      </p>
+      <button id="start-button" type="button">挑戦開始</button>
+    </section>
+
+    <section id="game-screen" class="panel hidden" aria-live="polite">
+      <div class="topline">
+        <div id="question-count" class="question-count">第1問 / 全5問</div>
+        <div id="timer" class="timer">残り時間：20秒</div>
+      </div>
+
+      <div id="prompt" class="prompt">ハ ー ト バ ウ ム</div>
+
+      <div class="image-frame">
+        <img id="question-image" src="" alt="お題のイラスト" class="hidden">
+        <div id="image-placeholder" class="image-placeholder">
+          お題の画像を読み込み中…
+        </div>
+      </div>
+
+      <div class="answer-area">
+        <label for="answer-input">回答入力</label>
+        <input id="answer-input" type="text" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="答えを入力してください">
+        <div class="submit-wrap">
+          <button id="submit-button" type="button">送信</button>
+        </div>
+        <p id="feedback" class="feedback"></p>
+      </div>
+    </section>
+
+    <section id="result-screen" class="panel hidden">
+      <div class="eyebrow">FINAL RESULT</div>
+      <h2 id="result-title" class="result-title"></h2>
+      <p id="result-message" class="result-message"></p>
+      <div id="password-reward" class="password-reward hidden">
+        <span class="password-label">PASSWORD</span>
+        <span class="password-value">tenragCF</span>
+      </div>
+      <button id="retry-button" type="button">もう一度挑戦</button>
+    </section>
+  </main>
+
+  <script>
+    // 画像はこのHTMLファイルと同じフォルダに置いてください。
+    // お題画像：お題名.png ／ 正解画像：正解名.png
+
+    const QUESTIONS = [
+      { prompt: "ハートバウム", answer: "バハムート", extra: "ウ" },
+      { prompt: "ルビーマスク", answer: "ビスマルク", extra: "ー" },
+      { prompt: "ルーズワゴン", answer: "ズルワーン", extra: "ゴ" },
+      { prompt: "リーフトレイ", answer: "イフリート", extra: "レ" },
+      { prompt: "ムーンリレー", answer: "リムレーン", extra: "ー" },
+      { prompt: "オオシンジュ", answer: "オシュオン", extra: "ジ" },
+      { prompt: "ネオハードル", answer: "ハルオーネ", extra: "ド" },
+      { prompt: "メガネナィフ", answer: "メネフィナ", extra: "ガ" },
+      { prompt: "ラウンジバー", answer: "ラウバーン", extra: "ジ" },
+      { prompt: "リアルメイク", answer: "アイメリク", extra: "ル" }
+    ];
+
+    const QUESTION_SECONDS = 20;
+
+    // 正解演出の時間
+    const FADE_DURATION = 500;
+    const MOVE_DELAY = 200;
+    const MOVE_DURATION = 1200;
+    const CORRECT_DISPLAY_MS = 1200;
+    const MOSAIC_DURATION = 700;
+
+    // 失敗演出の時間
+    const FAILURE_DURATION = 900;
+    const FAILURE_STAGGER = 45;
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const questionCount = document.getElementById("question-count");
+    const timerDisplay = document.getElementById("timer");
+    const promptDisplay = document.getElementById("prompt");
+    const questionImage = document.getElementById("question-image");
+    const imagePlaceholder = document.getElementById("image-placeholder");
+    const answerInput = document.getElementById("answer-input");
+    const submitButton = document.getElementById("submit-button");
+    const feedback = document.getElementById("feedback");
+
+    const resultTitle = document.getElementById("result-title");
+    const resultMessage = document.getElementById("result-message");
+
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let secondsLeft = QUESTION_SECONDS;
+    let timerInterval = null;
+    let nextQuestionTimeout = null;
+    let acceptingAnswer = false;
+    let failureInProgress = false;
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(screen) {
+      [startScreen, gameScreen, resultScreen]
+        .forEach(element => element.classList.add("hidden"));
+      screen.classList.remove("hidden");
+    }
+
+    function stopTimer() {
+      if (timerInterval !== null) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startGame() {
+      stopTimer();
+
+      if (nextQuestionTimeout !== null) {
+        clearTimeout(nextQuestionTimeout);
+        nextQuestionTimeout = null;
+      }
+
+      selectedQuestions = shuffle(QUESTIONS).slice(0, 5);
+      currentIndex = 0;
+      failureInProgress = false;
+
+      showScreen(gameScreen);
+      showQuestion();
+    }
+
+    function setImage(img, placeholder, filename, altText) {
+      img.onload = () => {
+        img.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+      };
+
+      img.onerror = () => {
+        img.classList.add("hidden");
+        placeholder.textContent = `画像が見つかりません：${filename}`;
+        placeholder.classList.remove("hidden");
+      };
+
+      img.alt = altText;
+      img.src = filename;
+    }
+
+    // 画像を事前に読み込む
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`画像を読み込めません：${src}`));
+
+        img.src = src;
+
+        if (img.complete && img.naturalWidth > 0) {
+          resolve(img);
+        }
+      });
+    }
+
+    // 文字を1文字ずつ独立した要素として表示する
+    function renderPrompt(text) {
+      promptDisplay.replaceChildren();
+      promptDisplay.classList.remove("failing");
+
+      [...text].forEach(char => {
+        const span = document.createElement("span");
+        span.className = "prompt-char";
+        span.textContent = char;
+        promptDisplay.appendChild(span);
+      });
+    }
+
+    // 不要な文字を消し、残った文字を正解の順番に並べる
+    async function animatePromptToAnswer(question) {
+      const chars = [...promptDisplay.querySelectorAll(".prompt-char")];
+
+      const extraChar = chars.find(char =>
+        char.textContent === question.extra
+      );
+
+      if (!extraChar) return;
+
+      // ① 不要文字をフェードアウト
+      const fadeAnimation = extraChar.animate(
+        [
+          {
+            opacity: 1,
+            transform: "translateY(0) scale(1)",
+            filter: "blur(0)"
+          },
+          {
+            opacity: 0,
+            transform: "translateY(-12px) scale(.65)",
+            filter: "blur(6px)"
+          }
+        ],
+        {
+          duration: FADE_DURATION,
+          easing: "ease-out",
+          fill: "forwards"
+        }
+      );
+
+      await fadeAnimation.finished;
+      extraChar.remove();
+
+      // ② 少し間を置く
+      await new Promise(resolve => setTimeout(resolve, MOVE_DELAY));
+
+      // ③ 残った文字を正解の順番に並べ替える
+      const remainingChars = [
+        ...promptDisplay.querySelectorAll(".prompt-char")
+      ];
+
+      const charPools = new Map();
+
+      remainingChars.forEach(char => {
+        const key = char.textContent;
+
+        if (!charPools.has(key)) {
+          charPools.set(key, []);
+        }
+
+        charPools.get(key).push(char);
+      });
+
+      const orderedChars = [...question.answer].map(char => {
+        const pool = charPools.get(char);
+        return pool ? pool.shift() : null;
+      });
+
+      if (orderedChars.some(char => char === null)) return;
+
+      // 移動前の位置を記録
+      const beforePositions = new Map();
+
+      orderedChars.forEach(char => {
+        beforePositions.set(char, char.getBoundingClientRect());
+      });
+
+      // DOM上の順番を正解の並びに変更
+      orderedChars.forEach(char => {
+        promptDisplay.appendChild(char);
+      });
+
+      // 移動後の位置を取得してアニメーション
+      const animations = orderedChars.map(char => {
+        const before = beforePositions.get(char);
+        const after = char.getBoundingClientRect();
+
+        const dx = before.left - after.left;
+        const dy = before.top - after.top;
+
+        return char.animate(
+          [
+            {
+              transform: `translate(${dx}px, ${dy}px)`
+            },
+            {
+              transform: "translate(0, 0)"
+            }
+          ],
+          {
+            duration: MOVE_DURATION,
+            easing: "cubic-bezier(.2,.75,.25,1)"
+          }
+        );
+      });
+
+      await Promise.all(
+        animations.map(animation => animation.finished.catch(() => {}))
+      );
+    }
+
+    // 画像をモザイク化し、正解画像へ変化させる
+    async function animateImageTransition(question) {
+      let correctImg;
+
+      // 正解画像を先に読み込む
+      try {
+        correctImg = await loadImage(`${question.answer}.png`);
+      } catch (error) {
+        console.warn(error);
+        return;
+      }
+
+      // お題画像が読み込まれていない場合は演出をスキップ
+      if (!questionImage.complete || questionImage.naturalWidth === 0) {
+        return;
+      }
+
+      const frame = questionImage.parentElement;
+      const width = frame.clientWidth;
+      const height = frame.clientHeight;
+
+      if (!width || !height) return;
+
+      // Canvasを画像の上に重ねる
+      const canvas = document.createElement("canvas");
+      canvas.className = "mosaic-canvas";
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      frame.appendChild(canvas);
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      // モザイク用の小さなCanvas
+      const mosaicCanvas = document.createElement("canvas");
+      const mosaicCtx = mosaicCanvas.getContext("2d");
+
+      function drawMosaic(source, pixelSize) {
+        const smallWidth = Math.max(1, Math.ceil(width / pixelSize));
+        const smallHeight = Math.max(1, Math.ceil(height / pixelSize));
+
+        mosaicCanvas.width = smallWidth;
+        mosaicCanvas.height = smallHeight;
+
+        // object-fit: contain と同じ比率で画像を配置
+        const scale = Math.min(
+          smallWidth / source.naturalWidth,
+          smallHeight / source.naturalHeight
+        );
+
+        const drawWidth = source.naturalWidth * scale;
+        const drawHeight = source.naturalHeight * scale;
+        const x = (smallWidth - drawWidth) / 2;
+        const y = (smallHeight - drawHeight) / 2;
+
+        mosaicCtx.clearRect(0, 0, smallWidth, smallHeight);
+        mosaicCtx.imageSmoothingEnabled = true;
+
+        mosaicCtx.drawImage(
+          source,
+          x,
+          y,
+          drawWidth,
+          drawHeight
+        );
+
+        // 小さな画像を拡大してモザイク状に表示
+        ctx.clearRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+
+        ctx.drawImage(
+          mosaicCanvas,
+          0,
+          0,
+          smallWidth,
+          smallHeight,
+          0,
+          0,
+          width,
+          height
+        );
+      }
+
+      const startTime = performance.now();
+      const startPixelSize = 18;
+      const switchPoint = 0.42;
+
+      await new Promise(resolve => {
+        function animate(now) {
+          const progress = Math.min(
+            (now - startTime) / MOSAIC_DURATION,
+            1
+          );
+
+          let source;
+          let pixelSize;
+
+          if (progress < switchPoint) {
+            // 前半：お題画像が徐々に粗いモザイクになる
+            source = questionImage;
+
+            const phase = progress / switchPoint;
+
+            pixelSize = 1 +
+              (startPixelSize - 1) * phase;
+          } else {
+            // 後半：正解画像へ切り替わり、モザイクが解ける
+            source = correctImg;
+
+            const phase =
+              (progress - switchPoint) / (1 - switchPoint);
+
+            pixelSize = startPixelSize -
+              (startPixelSize - 1) * phase;
+          }
+
+          drawMosaic(source, pixelSize);
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            // Canvasを外す前に、元画像も正解画像へ切り替える
+            questionImage.src = correctImg.src;
+            questionImage.alt = `${question.answer}のイラスト`;
+
+            canvas.remove();
+            resolve();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      });
+    }
+
+    // 失敗時：文字を赤く発光させ、バラバラに崩す
+    async function animateFailure() {
+      promptDisplay.classList.add("failing");
+
+      const chars = [
+        ...promptDisplay.querySelectorAll(".prompt-char")
+      ];
+
+      const animations = chars.map((char, index) => {
+        // 文字ごとに飛び散る方向を変える
+        const angle =
+          (Math.PI * 2 * index / chars.length) +
+          (Math.random() - 0.5) * 0.7;
+
+        const distance = 70 + Math.random() * 100;
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance - 25;
+        const rotation = (Math.random() - 0.5) * 100;
+
+        return char.animate(
+          [
+            {
+              opacity: 1,
+              transform: "translate(0, 0) rotate(0deg) scale(1)",
+              filter: "blur(0)"
+            },
+            {
+              opacity: 1,
+              transform: "translate(0, 0) rotate(0deg) scale(1.15)",
+              filter: "blur(0)",
+              offset: 0.15
+            },
+            {
+              opacity: 0,
+              transform: `translate(${x}px, ${y}px) rotate(${rotation}deg) scale(.2)`,
+              filter: "blur(5px)"
+            }
+          ],
+          {
+            duration: FAILURE_DURATION,
+            delay: index * FAILURE_STAGGER,
+            easing: "cubic-bezier(.3,.7,.4,1)",
+            fill: "forwards"
+          }
+        );
+      });
+
+      await Promise.all(
+        animations.map(animation =>
+          animation.finished.catch(() => {})
+        )
+      );
+    }
+
+    function showQuestion() {
+      if (currentIndex >= selectedQuestions.length) {
+        finishGame(true);
+        return;
+      }
+
+      const question = selectedQuestions[currentIndex];
+
+      acceptingAnswer = true;
+      failureInProgress = false;
+      secondsLeft = QUESTION_SECONDS;
+
+      questionCount.textContent = `第${currentIndex + 1}問 / 全5問`;
+
+      renderPrompt(question.prompt);
+
+      feedback.textContent = "";
+      feedback.classList.remove("failure");
+
+      answerInput.value = "";
+      answerInput.disabled = false;
+      submitButton.disabled = false;
+
+      timerDisplay.textContent = `残り時間：${secondsLeft}秒`;
+      timerDisplay.classList.remove("warning");
+
+      imagePlaceholder.textContent = "お題の画像を読み込み中…";
+
+      setImage(
+        questionImage,
+        imagePlaceholder,
+        `${question.prompt}.png`,
+        `${question.prompt}のイラスト`
+      );
+
+      answerInput.focus();
+      stopTimer();
+
+      timerInterval = setInterval(() => {
+        secondsLeft -= 1;
+        timerDisplay.textContent = `残り時間：${secondsLeft}秒`;
+
+        if (secondsLeft <= 5) {
+          timerDisplay.classList.add("warning");
+        }
+
+        if (secondsLeft <= 0) {
+          stopTimer();
+          failGame("時間切れです！");
+        }
+      }, 1000);
+    }
+
+    async function submitAnswer() {
+      if (!acceptingAnswer) return;
+
+      const question = selectedQuestions[currentIndex];
+      const entered = answerInput.value;
+
+      if (entered !== question.answer) {
+        stopTimer();
+        failGame("回答が違います！");
+        return;
+      }
+
+      acceptingAnswer = false;
+      stopTimer();
+
+      answerInput.disabled = true;
+      submitButton.disabled = true;
+
+      // ① 正解時：余分な文字を消して正しい並びにする
+      await animatePromptToAnswer(question);
+
+      // ② 画像をモザイク化して正解画像へ変化させる
+      await animateImageTransition(question);
+
+      // ③ 正解演出が終わった状態で少し待ち、次の問題へ
+      nextQuestionTimeout = setTimeout(() => {
+        nextQuestionTimeout = null;
+        currentIndex += 1;
+        showQuestion();
+      }, CORRECT_DISPLAY_MS);
+    }
+
+    async function failGame(message) {
+      if (failureInProgress) return;
+
+      failureInProgress = true;
+      acceptingAnswer = false;
+      stopTimer();
+
+      if (nextQuestionTimeout !== null) {
+        clearTimeout(nextQuestionTimeout);
+        nextQuestionTimeout = null;
+      }
+
+      answerInput.disabled = true;
+      submitButton.disabled = true;
+
+      feedback.textContent = message;
+      feedback.classList.add("failure");
+
+      // 文字が崩れる演出を再生
+      await animateFailure();
+
+      // 演出終了後に結果画面へ
+      resultTitle.textContent = "失敗";
+      resultTitle.className = "result-title failure";
+      resultMessage.textContent = message;
+
+      document.getElementById("password-reward")
+        .classList.add("hidden");
+      document.getElementById("retry-button").style.display = "inline-block";
+      showScreen(resultScreen);
+    }
+
+    function finishGame(cleared) {
+      acceptingAnswer = false;
+      stopTimer();
+
+      resultTitle.textContent = cleared ? "クリア！" : "失敗";
+      resultTitle.className = cleared
+        ? "result-title success"
+        : "result-title failure";
+
+      resultMessage.textContent = cleared
+        ? "5問連続正解！ ゲーム突破です！"
+        : "残念！ もう一度挑戦してください。";
+
+      document.getElementById("password-reward")
+        .classList.toggle("hidden", !cleared);
+      document.getElementById("retry-button").style.display =
+        cleared ? "none" : "inline-block";
+      showScreen(resultScreen);
+    }
+
+    document.getElementById("start-button")
+      .addEventListener("click", startGame);
+
+    document.getElementById("retry-button")
+      .addEventListener("click", startGame);
+
+    submitButton.addEventListener("click", submitAnswer);
+
+    answerInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") submitAnswer();
+    });
+  </script>
+</body>
+</html>
