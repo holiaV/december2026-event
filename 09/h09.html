@@ -1,0 +1,347 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>トロッコアドベンチャー</title>
+<style>
+:root{--gold:#d7bd72;--wood:#76502b;--stone:#75634b;--ink:#17130e}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Yu Gothic","Meiryo",sans-serif;color:#fff}
+body{
+ background:#17130e;
+ overflow-x:hidden;
+}
+.wrap{max-width:1120px;margin:auto;padding:12px 14px 24px;min-height:100vh;display:flex;flex-direction:column}
+.brand{display:none}
+.topline{display:none}
+.screen{
+ position:relative;isolation:isolate;flex:1;min-height:650px;overflow:hidden;
+ border:5px ridge #9c8352;box-shadow:0 0 0 2px #21180e,0 12px 38px #000;
+ padding:14px clamp(10px,3vw,30px) 24px;
+ background:
+  radial-gradient(ellipse at 50% 40%,rgba(247,178,64,.3),transparent 45%),
+  linear-gradient(180deg,#33271a 0%,#6a4a29 52%,#241a11 100%);
+}
+/* Stone corridor: receding ceiling, block walls and track */
+.cave{position:absolute;inset:0;z-index:-1;overflow:hidden;background:
+ radial-gradient(ellipse at 50% 44%,rgba(255,190,83,.22),transparent 37%),
+ linear-gradient(180deg,#271d14 0%,#4a3825 52%,#21180f 100%)}
+.cave:before{
+ content:"";position:absolute;inset:0;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 45px,rgba(12,9,6,.5) 46px 50px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 95px),
+  linear-gradient(90deg,#20170f 0%,#766047 12%,#4d3a26 25%,transparent 42%,transparent 58%,#4d3a26 75%,#766047 88%,#20170f 100%);
+ clip-path:polygon(0 0,100% 0,100% 100%,82% 100%,67% 43%,33% 43%,18% 100%,0 100%);
+}
+.cave:after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:52%;
+ background:
+  repeating-linear-gradient(90deg,transparent 0 47px,rgba(0,0,0,.35) 48px 51px),
+  repeating-linear-gradient(0deg,#57452e 0 8px,#302317 9px 13px,#806440 14px 18px);
+ clip-path:polygon(0 100%,0 55%,38% 0,62% 0,100% 55%,100% 100%);
+ opacity:.88;
+}
+/* Simple straight, parallel mine-cart rails */
+.screen:before{
+ content:"";position:absolute;z-index:0;left:50%;bottom:0;
+ width:min(68%,650px);height:46%;transform:translateX(-50%);
+ background:
+  repeating-linear-gradient(to bottom,
+   transparent 0 20px,
+   rgba(214,197,158,.8) 21px 26px,
+   transparent 27px 38px);
+ pointer-events:none;opacity:.62;
+}
+.screen:after{
+ content:"";position:absolute;z-index:1;left:50%;bottom:0;
+ width:min(68%,650px);height:46%;transform:translateX(-50%);
+ background:
+  linear-gradient(90deg,
+   transparent 0 25%,
+   #2c2116 25% 26.3%,#c4ad7c 26.3% 27%,#51402a 27% 28%,
+   transparent 28% 72%,
+   #51402a 72% 73%,#c4ad7c 73% 73.7%,#2c2116 73.7% 75%,
+   transparent 75% 100%);
+ pointer-events:none;opacity:.9;
+}
+/* torch glow */
+#game:before,#intro:before,#result:before{
+ content:"";position:absolute;z-index:0;top:13%;left:4%;width:65px;height:145px;
+ background:radial-gradient(ellipse at 50% 18%,#fff4a0 0 5%,#ffb31e 12%,#ec4c08 24%,transparent 52%);
+ filter:drop-shadow(0 0 16px #f60);opacity:.92;pointer-events:none
+}
+#game:after,#intro:after,#result:after{
+ content:"";position:absolute;z-index:0;top:13%;right:4%;width:65px;height:145px;
+ background:radial-gradient(ellipse at 50% 18%,#fff4a0 0 5%,#ffb31e 12%,#ec4c08 24%,transparent 52%);
+ filter:drop-shadow(0 0 16px #f60);opacity:.92;pointer-events:none
+}
+#intro,#result{position:relative;z-index:2}
+.panel{
+ position:relative;z-index:2;max-width:680px;margin:100px auto 0;text-align:center;padding:26px 18px;
+ background:linear-gradient(135deg,rgba(48,34,20,.96),rgba(19,14,9,.96));
+ border:5px ridge #b89a5c;box-shadow:0 8px 25px #000c
+}
+.panel h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(28px,5vw,44px);margin:0 0 12px;color:#f7e9c9;text-shadow:0 3px #000}
+.panel p{line-height:1.8;margin:8px 0 18px;color:#eee0c1}
+.mainbtn{border:3px ridge #d8c184;background:linear-gradient(#f0dfac,#a4874a);color:#21190e;padding:12px 32px;font-size:20px;font-weight:1000;cursor:pointer;box-shadow:0 4px 0 #4c3920}
+.mainbtn:hover{filter:brightness(1.1)}
+.hidden{display:none!important}
+#game{position:relative;z-index:2}
+.progress{position:absolute;right:2px;top:0;z-index:5;display:flex;gap:2px;padding:2px 4px;background:#17120d;border:2px ridge #b99a5b;box-shadow:0 2px 5px #000a}
+.progress .step{display:grid;place-items:center;width:23px;height:23px;color:#f4e8c7;background:linear-gradient(#51432d,#21190f);border:1px solid #b9a16d;font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:1000;text-shadow:0 1px 2px #000}
+.progress .step.current{color:#fff;background:linear-gradient(#e54c38,#9d1e13);border:1px solid #ffe1a1;box-shadow:0 0 5px #f4b56a}
+.timer{
+ position:relative;z-index:5;width:58px;height:58px;margin:0 auto 10px;
+ display:grid;place-items:center;border-radius:50%;
+ border:3px ridge #dfc77e;background:radial-gradient(circle,#f2d99b 0%,#8b642e 58%,#342315 100%);
+ color:#241708;font-family:Georgia,serif;font-size:38px;font-weight:1000;
+ text-shadow:0 1px #fff8;box-shadow:0 3px 12px #000b
+}
+.timer.urgent{color:#fff1dc;background:radial-gradient(circle,#e9a34c,#8c2414 72%);border-color:#ff9b50;animation:pulse .45s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08);box-shadow:0 0 20px #f40}}
+.question{
+ position:relative;z-index:4;max-width:950px;margin:4px auto 28px;
+ padding:13px 18px 15px;text-align:center;
+ color:#fff9e9;font-family:"Yu Mincho","Hiragino Mincho ProN","Meiryo",serif;
+ font-size:clamp(21px,3.6vw,32px);font-weight:1000;line-height:1.35;
+ letter-spacing:.04em;text-shadow:0 2px 3px #000,0 0 8px #000;
+ background:
+  linear-gradient(180deg,rgba(255,224,164,.1),transparent 20% 80%,rgba(0,0,0,.2)),
+  repeating-linear-gradient(0deg,#966735 0 4px,#754a25 5px 9px,#8a5c2e 10px 14px);
+ border-top:5px double #dfc78b;border-bottom:5px double #dfc78b;
+ box-shadow:0 5px 10px #000a,inset 0 0 0 2px #4a3018
+}
+/* linked chain border running along the wooden question board */
+.question:before,.question:after{
+ content:"";position:absolute;left:-2px;right:-2px;height:12px;z-index:2;
+ background:
+  radial-gradient(ellipse at center,transparent 0 35%,#d7c17b 39% 52%,#46351c 57% 65%,transparent 69%) 0 0/24px 12px repeat-x;
+ filter:drop-shadow(0 1px 1px #000)
+}
+.question:before{top:-12px}
+.question:after{bottom:-12px;transform:rotate(180deg)}
+.choices{
+ position:relative;
+ z-index:3;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:clamp(12px,3vw,28px);
+ max-width:720px;
+ margin:0 auto;
+}.choice{
+ appearance:none;min-width:0;padding:0;cursor:pointer;
+ border:5px ridge #b4a27a;border-radius:19px;background:#ded7c7;color:#1c1711;
+ box-shadow:0 8px 18px #000b,0 0 0 3px #30271d;overflow:hidden;
+ transition:transform .12s,filter .12s
+}
+.choice:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.choice:active{transform:translateY(2px)}
+.choice:disabled{cursor:default;filter:grayscale(.4)}
+.choice .art{
+ aspect-ratio:1 / 1;
+ width:100%;
+ display:grid;place-items:center;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 30%,#fffdf1,#d6d0c1 72%,#a59a84)
+}
+.choice .art img{
+ display:block;
+ width:75%;
+ height:75%;
+ object-fit:contain;
+ position:relative;
+ z-index:1;
+}
+.choice .label{
+ display:block;min-height:56px;padding:10px 8px;
+ background:linear-gradient(#f7f3e8,#c9c0ad);
+ border-top:3px solid #89764f;
+ font-size:clamp(17px,2.5vw,25px);
+ font-weight:1000;line-height:1.2;text-align:center
+}
+.choice.left .label{color:#a62b25}
+.choice.right .label{color:#a62b25}
+.rails{display:block;position:absolute;z-index:2;left:0;right:0;bottom:8px;height:52px;pointer-events:none}.rails:before,.rails:after{content:none}.cart{position:absolute;left:50%;top:-3px;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 3px 3px #000)}.cart.go-left{left:50%;transform:translateX(-50%) translateY(-10px)}.cart.go-right{left:50%;transform:translateX(-50%) translateY(-10px)}.cart.fall{top:40px;opacity:.2}
+.status{position:relative;z-index:4;text-align:center;min-height:28px;margin-top:16px;padding-bottom:44px;color:#fff0cf;font-weight:bold;text-shadow:0 2px 4px #000}
+.password{font-family:monospace;font-size:clamp(22px,4vw,32px);letter-spacing:.08em;color:#ffe99a;background:#090806;padding:10px 18px;border:1px solid #a58d53;display:inline-block}
+@media(max-width:560px){
+ .wrap{padding:7px}.screen{padding:10px 8px;min-height:580px}
+ .timer{width:50px;height:50px;font-size:33px}
+ .question{margin-bottom:23px;padding:10px 7px;font-size:21px}
+ .choices{gap:8px}.choice{border-width:3px;border-radius:13px}
+ .choice .art{height:auto;aspect-ratio:1 / 1}
+ .choice .label{min-height:64px;padding:8px 4px;font-size:16px}
+ .panel{margin-top:65px}
+ #game:before,#intro:before,#result:before,#game:after,#intro:after,#result:after{width:42px;height:100px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">T R O L L E Y　 A D V E N T U R E</div>
+  <div class="topline"></div>
+  <main class="screen">
+    <div class="cave"></div>
+    <section id="intro" class="panel">
+      <h1>トロッコアドベンチャー</h1>
+      <p>遺跡の奥へと続く分かれ道。<br>正しい道を選び、トロッコを進め！</p>
+      <button class="mainbtn" id="start">冒険を始める</button>
+    </section>
+    <section id="game" class="hidden">
+      <div class="progress" id="progress"><span class="step current">1</span><span class="step">2</span><span class="step">3</span><span class="step">4</span><span class="step">5</span></div>
+      <div class="timer" id="timer">10</div>
+      <h2 class="question" id="question"></h2>
+      <div class="choices">
+        <button class="choice left" id="left">
+          <div class="art"><img id="leftImage" src="" alt="左の選択肢"></div>
+          <span class="label" id="leftLabel"></span>
+        </button>
+        <button class="choice right" id="right">
+          <div class="art"><img id="rightImage" src="" alt="右の選択肢"></div>
+          <span class="label" id="rightLabel"></span>
+        </button>
+      </div>
+      <div class="rails"><div class="cart" id="cart">🚃</div></div>
+      <div class="status" id="status">進む道を選べ！</div>
+    </section>
+    <section id="result" class="panel hidden">
+      <h1 id="resultTitle"></h1>
+      <p id="resultText"></p>
+      <div id="passArea" class="hidden"><div class="password">Tr011Ey-</div><p>このパスワードを入力せよ！</p></div>
+      <button class="mainbtn" id="retry">もう一度挑戦する</button>
+    </section>
+  </main>
+</div>
+<script>
+const QUESTIONS = [
+ {q:"各クラスのギルドマスターのうち、ヒューラン族で多いのは？",a:"ヒューラン男性",b:"ヒューラン女性",image:"q01",correct:0},
+ {q:"取得者が少ないアチーブメントは？",a:"Jack of All Cards",b:"Big Fish",image:"q02",correct:1},
+ {q:"ID名に多いのは？",a:"宮殿",b:"遺跡",image:"q03",correct:1},
+ {q:"ヌシの種類が多いのは？",a:"漆黒のヴィランズ",b:"暁月のフィナーレ",image:"q04",correct:0},
+ {q:"武器の種類が多いのは？",a:"エウレカウェポン",b:"レジスタンスウェポン",image:"q05",correct:1},
+ {q:"カララントの種類が少ないのは？",a:"オレンジ",b:"ピンク",image:"q06",correct:0},
+ {q:"青魔法の種類が多い属性は？",a:"氷",b:"雷",image:"q07",correct:1},
+ {q:"種類が多いのは？",a:"カロット系統",b:"ポポト系統",image:"q08",correct:1},
+ {q:"値段が高いのは？",a:"3等地のLハウス(土地代+家代)",b:"オオナマキン御輿",image:"q09",correct:1},
+ {q:"詠唱時間が長いのは？",a:"ファイガ",b:"ヴァルファイア",image:"q10",correct:0}
+];
+
+let chosen=[],index=0,remaining=10,interval=null,locked=false;
+
+const $=id=>document.getElementById(id);
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function show(id){
+ ["intro","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+
+function startGame(){
+ clearInterval(interval);
+ chosen=shuffle([...QUESTIONS]).slice(0,5);
+ index=0;
+ show("game");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ locked=false;
+ remaining=10;
+ $("timer").textContent=remaining;
+ $("timer").classList.remove("urgent");
+
+ $("progress").querySelectorAll(".step").forEach((el,i)=>{
+  el.classList.toggle("current",i===index);
+ });
+
+ const q=chosen[index];
+
+ $("question").textContent=q.q;
+
+ // 左右の画像とサブテキストを表示
+ $("leftImage").src=q.image+"_L.png";
+ $("rightImage").src=q.image+"_R.png";
+
+ $("leftLabel").textContent=q.a;
+ $("rightLabel").textContent=q.b;
+
+ $("left").disabled=false;
+ $("right").disabled=false;
+
+ $("cart").className="cart";
+ $("status").textContent="進む道を選べ！";
+
+ clearInterval(interval);
+
+ interval=setInterval(()=>{
+  remaining--;
+  $("timer").textContent=remaining;
+
+  if(remaining<=3)$("timer").classList.add("urgent");
+
+  if(remaining<=0){
+   clearInterval(interval);
+   finish(false,"時間切れ！トロッコは奈落へ落ちていった……");
+  }
+ },1000);
+}
+
+function answer(side){
+ if(locked)return;
+
+ locked=true;
+ clearInterval(interval);
+
+ $("left").disabled=true;
+ $("right").disabled=true;
+
+ const q=chosen[index];
+ const correct=side===q.correct;
+
+ $("cart").classList.add(side===0?"go-left":"go-right");
+
+ if(!correct){
+  $("cart").classList.add("fall");
+  $("status").textContent="選んだ道の先は、奈落だった……";
+  setTimeout(()=>finish(false,"選択した道は不正解！トロッコは奈落の底へ……"),900);
+  return;
+ }
+
+ $("status").textContent="正解！トロッコは先へ進む！";
+
+ if(index===4){
+  setTimeout(()=>finish(true,"5問連続正解！洞窟の出口にたどり着いた！"),900);
+  return;
+ }
+
+ index++;
+ setTimeout(renderQuestion,900);
+}
+
+function finish(clear,message){
+ clearInterval(interval);
+ show("result");
+
+ $("resultTitle").textContent=clear?"CLEAR!":"GAME OVER";
+ $("resultText").textContent=message;
+ $("passArea").classList.toggle("hidden",!clear);
+
+ // クリア時は再挑戦ボタンを非表示
+ $("retry").classList.toggle("hidden",clear);
+}
+
+$("start").addEventListener("click",startGame);
+$("retry").addEventListener("click",()=>show("intro"));
+$("left").addEventListener("click",()=>answer(0));
+$("right").addEventListener("click",()=>answer(1));
+</script>
+</body>
+</html>
