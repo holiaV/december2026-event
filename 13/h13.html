@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ナマズオの白黒真珠釣果レース | FC推理クイズ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Shippori+Mincho:wght@500;600;700;800&display=swap');
+
+:root{
+  --river:#082a2c;--deep:#103b3b;--panel:#164747;--panel2:#1d5550;
+  --jade:#75c8ae;--jade-light:#b5e5cf;--gold:#e4bd70;--verm:#d77d52;
+  --text:#f2f4e9;--muted:#b4c9bb;--line:rgba(153,211,184,.25);
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:38px 18px 65px;color:var(--text);
+ font-family:"Noto Sans JP",sans-serif;line-height:1.9;
+ background:
+ radial-gradient(ellipse at 50% -8%,rgba(94,170,132,.28),transparent 48%),
+ radial-gradient(circle at 12% 25%,rgba(228,189,112,.08) 0 1px,transparent 2px),
+ linear-gradient(180deg,#082a2c 0%,#103b3b 52%,#092629 100%)
+}
+.container{max-width:940px;margin:0 auto}
+.hero{text-align:center;padding:25px 10px 35px;border-bottom:1px solid var(--line)}
+.hero-label{color:var(--jade);font-size:11px;font-weight:700;letter-spacing:.32em}
+h1{
+ margin:0;color:#fff8e8;font-family:"Shippori Mincho",serif;
+ font-size:clamp(27px,5vw,43px);font-weight:800;letter-spacing:.08em
+}
+.hero-subtitle{margin-top:9px;color:var(--gold);font-size:11px;letter-spacing:.28em}
+.hero-decoration{
+ width:100px;height:2px;margin:22px auto 0;
+ background:linear-gradient(90deg,transparent,var(--gold),transparent)
+}
+.intro{
+ margin-top:28px;padding:26px 30px;background:rgba(22,71,71,.88);
+ border:1px solid var(--line);border-radius:13px;box-shadow:0 9px 30px #0003
+}
+.section-label{margin-bottom:12px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.2em}
+.intro p{margin:7px 0;font-size:14px}
+.mission{
+ margin-top:17px;padding:14px 17px;color:var(--jade-light);font-weight:600;
+ background:#75c8ae14;border-left:3px solid var(--jade);border-radius:4px
+}
+.section{margin-top:36px}
+.section-title{
+ display:flex;align-items:center;gap:12px;margin-bottom:17px;
+ color:var(--jade-light);font-family:"Shippori Mincho",serif;
+ font-size:21px;font-weight:700;letter-spacing:.06em
+}
+.section-title:after{content:"";flex:1;height:1px;background:var(--line)}
+.testimonies{display:grid;gap:12px}
+.card{
+ display:grid;grid-template-columns:125px 1fr;overflow:hidden;
+ background:rgba(22,71,71,.88);border:1px solid var(--line);
+ border-radius:10px;box-shadow:0 4px 14px #0002;transition:border-color .2s
+}
+.card:hover{border-color:#e4bd7088}
+.card-name{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:7px;padding:16px 8px;text-align:center;
+ background:linear-gradient(160deg,#75c8ae20,#e4bd7010);
+ border-right:1px solid var(--line)
+}
+.character-image{
+ width:76px;height:76px;object-fit:contain;display:block;
+ filter:drop-shadow(0 3px 5px #0004)
+}
+.card-name strong{color:#f3edcf;font-size:14px}
+.card-name small{color:var(--muted);font-size:10px;letter-spacing:.1em}
+.card-content{display:flex;align-items:center;padding:18px 22px;font-size:13px;line-height:2}
+.card-content p{margin:0}
+.rules{
+ margin-top:25px;padding:21px 25px;background:rgba(8,42,44,.58);
+ border:1px solid var(--line);border-radius:10px
+}
+.rules-title{margin-bottom:8px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.14em}
+.rules ul{margin:0;padding-left:1.35em;font-size:13px}
+.rules li{margin:4px 0}
+.pearl-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pearl-panel{
+ padding:18px 19px;background:rgba(22,71,71,.82);
+ border:1px solid var(--line);border-radius:10px
+}
+.pearl-panel h3{margin:0 0 12px;font-size:14px;color:var(--jade-light)}
+.baskets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.basket{
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ padding:10px 4px 8px;background:#082a2c88;
+ border:1px solid #ffffff13;border-radius:8px
+}
+.basket-art{
+ position:relative;width:54px;height:36px;display:flex;align-items:center;
+ justify-content:center;gap:2px;flex-wrap:wrap;padding:4px 5px 8px;
+ background:linear-gradient(180deg,#b77b3e,#80502c);
+ border:2px solid #d5a45e;border-radius:5px 5px 13px 13px;
+ box-shadow:inset 0 -5px #0002
+}
+.basket-art:before{
+ content:"";position:absolute;left:-3px;right:-3px;top:-4px;
+ height:6px;border:2px solid #e2b66d;border-radius:5px;background:#a96e36
+}
+.pearl{
+ width:7px;height:7px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#fff,#f3f0d9 45%,#aaa98f);
+ box-shadow:0 0 3px #fff8
+}
+.black .pearl{
+ background:radial-gradient(circle at 30% 25%,#9da7a6,#303b3b 48%,#080e10);
+ box-shadow:0 0 3px #a9c2c088
+}
+.basket b{font-size:13px;color:var(--gold)}
+.basket span{font-size:10px;color:var(--muted)}
+.note{color:var(--muted);font-size:12px;margin:12px 0 0}
+.memo-section,.answer-form{
+ margin-top:30px;padding:24px;background:rgba(22,71,71,.76);
+ border:1px solid var(--line);border-radius:12px
+}
+.memo-note{margin:-5px 0 16px;color:var(--muted);font-size:13px}
+.memo-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
+button{font:inherit}
+#clear-memo{
+ padding:7px 13px;border:1px solid #75c8ae66;border-radius:6px;
+ background:#75c8ae12;color:var(--jade-light);font-size:12px;cursor:pointer
+}
+.memo-list{display:grid;gap:10px}
+.memo-row{
+ display:grid;grid-template-columns:105px 1fr 1fr;align-items:center;
+ gap:10px;padding:12px 14px;background:#082a2c88;
+ border:1px solid var(--line);border-radius:8px
+}
+.memo-name{
+ display:flex;align-items:center;gap:8px;
+ color:#f3edcf;font-size:13px;font-weight:700
+}
+.memo-character-image{width:45px;height:45px;object-fit:contain;flex:0 0 auto}
+.memo-group{min-width:0}
+.memo-group-title{display:block;margin-bottom:5px;color:var(--jade);font-size:11px;font-weight:700}
+.memo-options{display:flex;flex-wrap:wrap;gap:5px 10px}
+.memo-choice{
+ display:inline-flex;align-items:center;gap:3px;
+ font-size:12px;white-space:nowrap;cursor:pointer
+}
+.memo-choice input{margin:0;accent-color:var(--gold)}
+.free-notes{
+ display:block;width:100%;min-height:115px;margin-top:17px;resize:vertical;
+ padding:13px 15px;border:1px solid var(--line);border-radius:8px;
+ background:#082a2c;color:var(--text);font:inherit;font-size:13px
+}
+.free-notes::placeholder{color:#9eb8a8}
+.answer-intro{margin:0;color:var(--muted);font-size:13px}
+.answer-subtitle{margin:19px 0 9px;color:var(--gold);font-size:13px;font-weight:700}
+.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.answer-row{
+ display:grid;grid-template-columns:35px 1fr 1fr;align-items:center;
+ gap:8px;padding:10px 12px;background:#082a2c88;
+ border:1px solid var(--line);border-radius:8px
+}
+.answer-row strong{color:var(--jade-light);font-size:13px}
+.answer-row label,.team-row label{display:grid;gap:4px;color:var(--muted);font-size:11px}
+select{
+ width:100%;min-width:0;padding:8px 9px;color:var(--text);
+ background:#0a3333;border:1px solid #75c8ae55;border-radius:6px;
+ font:inherit;font-size:12px
+}
+select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.team-row{
+ padding:11px;background:#082a2c88;border:1px solid var(--line);border-radius:8px
+}
+.team-row label{font-size:12px;color:var(--jade-light)}
+.submit-answer{
+ display:block;margin:22px auto 0;padding:12px 34px;color:#183b34;
+ font-size:14px;font-weight:800;letter-spacing:.08em;
+ background:linear-gradient(135deg,#f1dfb1,#9bd5bb);
+ border:0;border-radius:7px;cursor:pointer
+}
+.submit-answer:hover{filter:brightness(1.07)}
+.answer-feedback{
+ min-height:1.8em;margin:15px 0 0;text-align:center;
+ color:#ffd0ad;font-size:13px;font-weight:700
+}
+.password-result{
+ display:none;margin-top:18px;padding:17px;text-align:center;
+ background:#e4bd7018;border:1px solid #e4bd7088;border-radius:9px
+}
+.password-result.is-visible{display:block}
+.password-result p{margin:0 0 8px;color:var(--gold);font-size:12px;font-weight:700}
+.password-value{
+ color:#fff8e8;font-family:monospace;font-size:23px;font-weight:800;
+ letter-spacing:.06em;user-select:all
+}
+.footer{
+ margin-top:36px;padding-top:19px;color:var(--muted);
+ text-align:center;font-size:10px;letter-spacing:.18em;border-top:1px solid var(--line)
+}
+@media(max-width:700px){
+ body{padding:22px 12px 42px}
+ .intro{padding:21px 19px}
+ .pearl-groups{grid-template-columns:1fr}
+ .memo-row{grid-template-columns:1fr;gap:8px}
+ .memo-group{padding-top:4px}
+ .answer-grid{grid-template-columns:1fr}
+ .team-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .card{grid-template-columns:88px 1fr}
+ .card-name{padding:13px 5px}
+ .character-image{width:62px;height:62px}
+ .card-content{padding:14px 13px;font-size:12px}
+ .card-name strong{font-size:12px}
+ .memo-section,.answer-form{padding:19px 14px}
+ .baskets{gap:6px}
+ .basket-art{transform:scale(.9)}
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<header class="hero">
+ <div class="hero-label">FINAL FANTASY XIV · PEARL FISHING MYSTERY</div>
+ <h1>ナマズオたちの白黒真珠釣果レース</h1>
+ <div class="hero-subtitle">THE GREAT BLACK & WHITE PEARL MATCH</div>
+ <div class="hero-decoration"></div>
+</header>
+
+<section class="intro">
+ <div class="section-label">大会のあらまし</div>
+ <p>ナマズオたちが白真珠と黒真珠を釣り上げ、その釣果を競い合ったっぺな。</p>
+ <p>それぞれが釣った真珠の数と、チームごとの釣果について、ナマズオたちが何やら証言しているようだっぺ。</p>
+ <div class="mission">6匹の証言と真珠の数の手がかりをもとに、誰が何個釣ったのか、そしてどのチームが勝ったのかを突き止めるっぺよ！</div>
+</section>
+
+<section class="section">
+ <div class="section-title">ナマズオたちの証言</div>
+
+ <div class="testimonies">
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="gyodou.png" alt="ギョドウ">
+    <strong>ギョドウ</strong>
+    <small>TESTIMONY A</small>
+   </div>
+   <div class="card-content">
+    <p>
+     俺の釣ったパールの合計数は、ギョクより多かったけど、ギョレイには負けていたっぺな。<br>
+     それに、ホワイトパールとブラックパールの数には4個も差があったっぺよ！<br>
+     俺、ホワイトパールはあんまり釣れなかったっぺ……。
+    </p>
+   </div>
+  </article>
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="gyorei.png" alt="ギョレイ">
+    <strong>ギョレイ</strong>
+    <small>TESTIMONY B</small>
+   </div>
+   <div class="card-content">
+    <p>
+     ブラックパールはみんなより少なかったけど、ホワイトパールは誰よりもたくさん釣ったっぺよ！<br>
+     相棒と合わせたら、チームのホワイトパールとブラックパールの数はは、同じになったっぺな！<br>
+     いやぁ、やっぱりホワイトパールは美しいっぺな！ もっとたくさん集めたくなっちゃうっぺよ！
+    </p>
+   </div>
+  </article>
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="gyoshin.png" alt="ギョシン">
+    <strong>ギョシン</strong>
+    <small>TESTIMONY C</small>
+   </div>
+   <div class="card-content">
+    <p>
+     オイラが釣ったパールの合計数は、誰よりも多かったっぺよ！<br>
+     ブラックパールもずいぶん釣れたけど、その数だけはセイゲツに負けてしまったっぺな。<br>
+     そういえば、オイラたちのチームとギョクのいるチームは、ブラックパールの数が同じだったっぺよ！
+    </p>
+   </div>
+  </article>
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="seigetsu.png" alt="セイゲツ">
+    <strong>セイゲツ</strong>
+    <small>TESTIMONY D</small>
+   </div>
+   <div class="card-content">
+    <p>
+     ホワイトパールはひとつも釣れなかった。<br>
+     その代わり、ブラックパールはたくさん釣れた。<br>
+     だからこそ、私のおかげでチームのブラックパールの釣果は、どこよりも多かった。 
+    </p>
+   </div>
+  </article>
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="gyoku.png" alt="ギョク">
+    <strong>ギョク</strong>
+    <small>TESTIMONY E</small>
+   </div>
+   <div class="card-content">
+    <p>
+     今回はあんまり釣れなかったっぺ……。<br>
+     おまけにチームのホワイトパールの合計まで、どこよりも少なかったなんて、ついてないっぺな。<br>
+     でも、ホワイトパールの数ならギョドウに勝っていたし、ブラックパールの数ならギョレイに勝っていたっぺよ！
+    </p>
+   </div>
+  </article>
+
+  <article class="card">
+   <div class="card-name">
+    <img class="character-image" src="gyoryu.png" alt="ギョリュウ">
+    <strong>ギョリュウ</strong>
+    <small>TESTIMONY F</small>
+   </div>
+   <div class="card-content">
+    <p>
+     ホワイトパールとブラックパールを同じ数だけ釣ったっぺな！<br>
+     いやぁ、見事なバランスっぺよ。どちらかに偏らない、これぞ理想的な釣果というものっぺな！<br>
+     それにしてもセイゲツは……ホワイトパールがひとつもないなんて、いくらなんでも偏りすぎじゃないっぺか！
+    </p>
+   </div>
+  </article>
+
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-title">真珠のカゴ</div>
+
+ <div class="pearl-groups">
+  <div class="pearl-panel">
+   <h3>ホワイトパールのカゴ</h3>
+   <div class="baskets" id="white-baskets"></div>
+  </div>
+  <div class="pearl-panel">
+   <h3>ブラックパールのカゴ</h3>
+   <div class="baskets" id="black-baskets"></div>
+  </div>
+ </div>
+
+ <div class="rules">
+  <div class="rules-title">みんなに知らされていること</div>
+  <ul>
+   <li>ホワイトパールのカゴは0個から5個まで、1個ずつ異なる数のカゴがひとつずつある。</li>
+   <li>ブラックパールのカゴは2個から7個まで、1個ずつ異なる数のカゴがひとつずつある。</li>
+   <li>ホワイトパールは全部で15個、ブラックパールは全部で27個。</li>
+   <li>それぞれのナマズオが持ち帰った数は、同じ種類の真珠どうしで重複しない。</li>
+  </ul>
+ </div>
+</section>
+
+<section class="section memo-section">
+ <div class="section-title">推理メモ</div>
+ <p class="memo-note">各ナマズオについて、ホワイトパール・ブラックパールの候補に自由にチェックを入れて整理できます。複数選択・解除は自由です。ここでのチェックは回答判定には影響しません。</p>
+
+ <div class="memo-tools">
+  <button type="button" id="clear-memo">チェックとメモをクリア</button>
+ </div>
+
+ <div class="memo-list" id="memo-list"></div>
+ <textarea class="free-notes" id="scratchpad" placeholder="自由にメモを書き込めます……"></textarea>
+</section>
+
+<section class="section answer-form">
+ <div class="section-title">回答フォーム</div>
+ <p class="answer-intro">優勝したチームの組み合わせと、チーム全体の釣果を選んでください。</p>
+
+ <div class="answer-subtitle">優勝チームと釣果</div>
+
+ <div class="answer-grid">
+  <div class="team-row">
+   <label>
+    優勝チーム
+    <select id="winner">
+     <option value="">選択してください</option>
+    </select>
+   </label>
+  </div>
+
+  <div class="team-row">
+   <label>
+    釣果（白真珠＋黒真珠）
+    <select id="winning-total">
+     <option value="">選択してください</option>
+    </select>
+   </label>
+  </div>
+ </div>
+
+ <button type="button" class="submit-answer" id="check-answer">釣果を確認する</button>
+ <p class="answer-feedback" id="feedback" aria-live="polite"></p>
+
+ <div class="password-result" id="password-result">
+  <p>全問正解！ おめでとうございますっぺ！</p>
+  <div class="password-value">4696S!nJ</div>
+ </div>
+</section>
+
+<footer class="footer">FINAL FANTASY XIV · NAMAZUO PEARL FISHING</footer>
+
+</main>
+
+<script>
+const characters = [
+ {letter:"A",name:"ギョドウ",image:"gyodou.png"},
+ {letter:"B",name:"ギョレイ",image:"gyorei.png"},
+ {letter:"C",name:"ギョシン",image:"gyoshin.png"},
+ {letter:"D",name:"セイゲツ",image:"seigetsu.png"},
+ {letter:"E",name:"ギョク",image:"gyoku.png"},
+ {letter:"F",name:"ギョリュウ",image:"gyoryu.png"}
+];
+
+const whiteOptions = [0,1,2,3,4,5];
+const blackOptions = [2,3,4,5,6,7];
+
+const pairs = [
+ "A+B","A+C","A+D","A+E","A+F",
+ "B+C","B+D","B+E","B+F",
+ "C+D","C+E","C+F",
+ "D+E","D+F","E+F"
+];
+
+const winningPair = "B+C";
+const winningTotal = 16;
+
+function makeBasket(n,isBlack){
+ const pearls = Array.from(
+  {length:n},
+  ()=>'<i class="pearl"></i>'
+ ).join("");
+
+ return `
+  <div class="basket ${isBlack?'black':''}">
+   <div class="basket-art">${pearls}</div>
+   <b>${n}個</b>
+   <span>${isBlack?'BLACK':'WHITE'}</span>
+  </div>
+ `;
+}
+
+document.getElementById("white-baskets").innerHTML =
+ whiteOptions.map(n=>makeBasket(n,false)).join("");
+
+document.getElementById("black-baskets").innerHTML =
+ blackOptions.map(n=>makeBasket(n,true)).join("");
+
+/* 推理メモ */
+const memoList = document.getElementById("memo-list");
+
+memoList.innerHTML = characters.map(character=>`
+ <div class="memo-row">
+  <div class="memo-name">
+   <img class="memo-character-image" src="${character.image}" alt="">
+   <span>${character.name}</span>
+  </div>
+
+  <div class="memo-group">
+   <span class="memo-group-title">ホワイト</span>
+   <div class="memo-options">
+    ${whiteOptions.map(n=>`
+     <label class="memo-choice">
+      <input type="checkbox"> ${n}
+     </label>
+    `).join("")}
+   </div>
+  </div>
+
+  <div class="memo-group">
+   <span class="memo-group-title">ブラック</span>
+   <div class="memo-options">
+    ${blackOptions.map(n=>`
+     <label class="memo-choice">
+      <input type="checkbox"> ${n}
+     </label>
+    `).join("")}
+   </div>
+  </div>
+ </div>
+`).join("");
+
+/* 優勝チームの選択肢 */
+const winner = document.getElementById("winner");
+
+function pairLabel(pair){
+ return pair.split("+").map(letter=>{
+  const character = characters.find(c=>c.letter===letter);
+  return character.name;
+ }).join(" ＋ ");
+}
+
+winner.innerHTML += pairs.map(pair=>`
+ <option value="${pair}">${pairLabel(pair)}</option>
+`).join("");
+
+/* 釣果の選択肢 */
+const total = document.getElementById("winning-total");
+
+total.innerHTML += Array.from(
+ {length:42},
+ (_,i)=>i+1
+).map(n=>`
+ <option value="${n}">${n}個</option>
+`).join("");
+
+/* 正解判定 */
+const password = document.getElementById("password-result");
+
+function hidePassword(){
+ password.classList.remove("is-visible");
+ document.getElementById("feedback").textContent="";
+}
+
+document.querySelectorAll(".answer-form select").forEach(el=>{
+ el.addEventListener("change",hidePassword);
+});
+
+/* メモのクリア */
+document.getElementById("clear-memo").addEventListener("click",()=>{
+ document.querySelectorAll(
+  ".memo-section input[type=checkbox]"
+ ).forEach(el=>el.checked=false);
+
+ document.getElementById("scratchpad").value="";
+});
+
+/* 回答チェック */
+document.getElementById("check-answer").addEventListener("click",()=>{
+ hidePassword();
+
+ if(!winner.value || !total.value){
+  document.getElementById("feedback").textContent =
+   "まだ選択されていない項目があるっぺよ！";
+  return;
+ }
+
+ if(winner.value===winningPair && Number(total.value)===winningTotal){
+  document.getElementById("feedback").textContent =
+   "見事、正解だっぺ！";
+  password.classList.add("is-visible");
+ }else{
+  document.getElementById("feedback").textContent =
+   "うーん、まだ答えが違うみたいだっぺ……証言をもう一度確認するっぺよ！";
+ }
+});
+</script>
+</body>
+</html>

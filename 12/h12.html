@@ -1,0 +1,1172 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コマンダーシャーク遠征隊 | MYSTERY EXPEDITION</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Shippori+Mincho:wght@500;600;700;800&display=swap');
+
+:root {
+    --ocean: #071d2b;
+    --deep: #0c2c3d;
+    --panel: #10394a;
+    --panel-light: #16475a;
+    --aqua: #6dc7c5;
+    --aqua-light: #b4e5dc;
+    --gold: #d7b66e;
+    --text: #eaf3ef;
+    --muted: #a8c3c3;
+    --line: rgba(139, 204, 196, 0.23);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 18px 70px;
+    color: var(--text);
+    font-family: "Noto Sans JP", sans-serif;
+    line-height: 1.9;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(39, 111, 125, 0.35), transparent 55%),
+        linear-gradient(180deg, #071d2b 0%, #092b3b 55%, #061923 100%);
+}
+
+.container {
+    max-width: 940px;
+    margin: 0 auto;
+}
+
+/* ヘッダー */
+.hero {
+    position: relative;
+    text-align: center;
+    padding: 30px 10px 38px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hero-label {
+    color: var(--aqua);
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    font-weight: 700;
+}
+
+.hero h1 {
+    margin: 0;
+    font-family: "Shippori Mincho", serif;
+    font-size: clamp(27px, 5vw, 43px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #f4f3e8;
+}
+
+.hero-subtitle {
+    margin-top: 10px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+}
+
+.hero-decoration {
+    width: 90px;
+    height: 2px;
+    margin: 23px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* 導入 */
+.intro {
+    margin-top: 30px;
+    padding: 27px 30px;
+    background: rgba(16, 57, 74, 0.82);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.section-label {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-bottom: 13px;
+}
+
+.intro p {
+    margin: 7px 0;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.mission {
+    margin-top: 18px;
+    padding: 15px 18px;
+    background: rgba(109, 199, 197, 0.08);
+    border-left: 3px solid var(--aqua);
+    border-radius: 4px;
+    color: var(--aqua-light);
+    font-weight: 600;
+}
+
+/* セクション */
+.section {
+    margin-top: 38px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 18px;
+    color: var(--aqua-light);
+    font-family: "Shippori Mincho", serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+/* 選択肢 */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.option-card {
+    padding: 20px 22px;
+    background: rgba(12, 44, 61, 0.9);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.option-card h3 {
+    margin: 0 0 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.option-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+}
+
+.option-card li {
+    position: relative;
+    padding-left: 15px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.option-card li::before {
+    content: "◆";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    color: var(--aqua);
+    font-size: 7px;
+}
+
+/* ヒント */
+.clues {
+    display: grid;
+    gap: 11px;
+}
+
+.clue {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: stretch;
+    overflow: hidden;
+    background: rgba(16, 57, 74, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.clue:hover {
+    background: rgba(22, 71, 90, 0.95);
+    border-color: rgba(109, 199, 197, 0.55);
+}
+
+.clue-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(109, 199, 197, 0.1);
+    color: var(--gold);
+    font-family: "Shippori Mincho", serif;
+    font-size: 17px;
+    font-weight: 700;
+    border-right: 1px solid var(--line);
+}
+
+.clue-text {
+    display: flex;
+    align-items: center;
+    padding: 15px 19px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--text);
+}
+
+/* 回答指示 */
+.answer {
+    margin-top: 35px;
+    padding: 24px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(20, 77, 87, 0.9), rgba(12, 44, 61, 0.9));
+    border: 1px solid rgba(215, 182, 110, 0.4);
+    border-radius: 12px;
+}
+
+.answer-label {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+}
+
+.answer p {
+    margin: 9px 0 0;
+    font-size: 14px;
+    color: var(--aqua-light);
+    font-weight: 600;
+}
+
+/* フッター */
+.footer {
+    margin-top: 38px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 20px 12px 45px;
+    }
+
+    .hero {
+        padding-top: 20px;
+    }
+
+    .intro {
+        padding: 22px 19px;
+    }
+
+    .options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .option-card {
+        padding: 17px 19px;
+    }
+
+    .clue {
+        grid-template-columns: 39px 1fr;
+    }
+
+    .clue-text {
+        padding: 13px 13px;
+        font-size: 12px;
+    }
+
+    .clue-number {
+        font-size: 15px;
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+}
+
+/* 推理メモ・回答フォーム */
+.memo-description {
+    margin: -5px 0 16px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.memo-sharks {
+    display: grid;
+    gap: 13px;
+}
+
+.memo-shark {
+    padding: 17px 19px;
+    background: rgba(12,44,61,.9);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.memo-shark h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 13px;
+    color: var(--gold);
+    font-size: 15px;
+}
+
+.shark-icon {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex: 0 0 auto;
+    display: block;
+}
+
+.memo-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 12px;
+}
+
+.memo-group {
+    min-width: 0;
+    padding: 11px;
+    border-radius: 7px;
+    background: rgba(109,199,197,.06);
+}
+
+.memo-group-title {
+    margin-bottom: 8px;
+    color: var(--aqua-light);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.memo-options {
+    display: grid;
+    gap: 6px;
+}
+
+.memo-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.memo-choice input {
+    margin: 3px 0 0;
+    accent-color: var(--aqua);
+    flex: 0 0 auto;
+}
+
+.answer-form {
+    margin-top: 38px;
+}
+
+.answer-prompt {
+    margin-bottom: 17px !important;
+}
+
+.answer-fields {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin-top: 18px;
+    text-align: left;
+}
+
+.answer-fields label {
+    display: grid;
+    gap: 7px;
+    color: var(--aqua-light);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.answer-fields select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 10px;
+    color: var(--text);
+    background: #0b2938;
+    border: 1px solid rgba(139,204,196,.4);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+}
+
+#check-answer {
+    margin-top: 18px;
+    padding: 11px 30px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    background: rgba(215,182,110,.14);
+    color: #f4e5bd;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#check-answer:hover {
+    background: rgba(215,182,110,.25);
+}
+
+.answer-feedback {
+    min-height: 1.5em;
+    margin: 12px 0 0 !important;
+    color: #ffd2a8 !important;
+}
+
+.password-result {
+    margin: 18px auto 0;
+    padding: 17px;
+    max-width: 470px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: rgba(215,182,110,.1);
+    color: var(--gold);
+}
+
+.password-result div {
+    font-size: 11px;
+    letter-spacing: .2em;
+    font-weight: 800;
+}
+
+.password-result code {
+    display: inline-block;
+    margin-top: 7px;
+    color: var(--aqua-light);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .memo-groups {
+        grid-template-columns: 1fr;
+    }
+
+    .memo-group {
+        padding: 10px 12px;
+    }
+
+    .memo-options {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .answer-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+.memo-tools {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 12px;
+}
+
+#clear-memo {
+    padding: 7px 13px;
+    border: 1px solid rgba(139,204,196,.4);
+    border-radius: 6px;
+    background: rgba(109,199,197,.08);
+    color: var(--aqua-light);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#clear-memo:hover {
+    background: rgba(109,199,197,.18);
+}
+
+.scratchpad-section {
+    margin-top: 30px;
+}
+
+.free-notes {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(12,44,61,.9);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.free-notes::placeholder {
+    color: var(--muted);
+}
+
+.answer-shark-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+    text-align: left;
+}
+
+.answer-shark-row {
+    padding: 15px 17px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(7,29,43,.42);
+}
+
+.answer-shark-row h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.answer-shark-row .answer-fields {
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+    <header class="hero">
+        <div class="hero-label">FINAL FANTASY XIV · MYSTERY EXPEDITION</div>
+        <h1>コマンダーシャーク遠征隊</h1>
+        <div class="hero-subtitle">THE GREAT OCEAN EXPEDITION</div>
+        <div class="hero-decoration"></div>
+    </header>
+
+    <section class="intro">
+        <div class="section-label">ABOUT THIS EXPEDITION</div>
+
+        <p>
+            仲良しコマンダーシャークたちがそれぞれ別々の場所に向かい、
+            何かしらの成果物を持ち帰るという冒険に出ることになりました。
+        </p>
+
+        <div class="mission">
+            次のヒントと選択肢から、フカヒレが何のジョブでどこに行き、
+            何を持ち帰ったか推測してください。
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">遠征隊の情報</div>
+
+        <div class="options-grid">
+
+            <div class="option-card">
+                <h3>コマンダーシャーク遠征隊</h3>
+                <ul>
+                    <li>サメ吉</li>
+                    <li>コマン太郎</li>
+                    <li>シャークス</li>
+                    <li>ダンマ・コー</li>
+                    <li>フカヒレ</li>
+                </ul>
+            </div>
+
+            <div class="option-card">
+                <h3>遠征先</h3>
+                <ul>
+                    <li>メルトール海峡</li>
+                    <li>サベネア近海</li>
+                    <li>紅玉海</li>
+                    <li>セイレーン海</li>
+                    <li>北洋</li>
+                </ul>
+            </div>
+
+            <div class="option-card">
+                <h3>ジョブ</h3>
+                <ul>
+                    <li>ナイト</li>
+                    <li>白魔道士</li>
+                    <li>竜騎士</li>
+                    <li>吟遊詩人</li>
+                    <li>赤魔道士</li>
+                </ul>
+            </div>
+
+            <div class="option-card">
+                <h3>成果物</h3>
+                <ul>
+                    <li>オオヌシ</li>
+                    <li>ウォータークリスタル</li>
+                    <li>ホワイトパール</li>
+                    <li>玉手箱</li>
+                    <li>沈没船の財宝</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">航海日誌に残された９つのヒント</div>
+
+        <div class="clues">
+
+            <article class="clue">
+                <div class="clue-number">01</div>
+                <div class="clue-text">
+                    サメ吉は子供の頃からずっと憧れていたサベネア近海へ遠征した。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">02</div>
+                <div class="clue-text">
+                    コマン太郎は先祖代々伝わる剣と盾を携えて遠征し、白く輝く宝石を持ち帰った。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">03</div>
+                <div class="clue-text">
+                    フカヒレはメルトール海峡と北洋は過去に１度いった事があるので他の目的地へ向かった。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">04</div>
+                <div class="clue-text">
+                    セイレーン海では吟遊詩人の歌声が響き渡っていた。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">05</div>
+                <div class="clue-text">
+                    紅玉海へ行ったコマンダーシャークは、紅玉姫より怪しげな箱をお土産として貰った。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">06</div>
+                <div class="clue-text">
+                    ダンマ・コーは昔から音痴で弓の扱いが苦手だった。あと怪しい箱には手を出さないタイプだ。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">07</div>
+                <div class="clue-text">
+                    北洋へ行ったコマンダーシャークは、掘り出し物としてウォータークリスタルを持ち帰った。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">08</div>
+                <div class="clue-text">
+                    白魔道士で遠征したコマンダーシャークは、死闘の末に海に潜む伝説級の巨大魚を釣り上げた。
+                </div>
+            </article>
+
+            <article class="clue">
+                <div class="clue-number">09</div>
+                <div class="clue-text">
+                    シャークスは近接至上主義なので吟遊詩人でも赤魔道士でもない。
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="section memo-section">
+        <div class="section-title">推理メモ</div>
+        <p class="memo-description">各サメについて、当てはまりそうな候補に自由にチェックを入れて整理できます。複数選択・解除は自由です。ここでのチェックは回答判定には影響しません。</p>
+
+        <div class="memo-tools">
+            <button type="button" id="clear-memo">チェックをすべてクリア</button>
+        </div>
+
+        <div class="memo-sharks">
+
+            <article class="memo-shark">
+                <h3><img class="shark-icon" src="samekichi.png" alt="">サメ吉</h3>
+                <div class="memo-groups">
+                    <div class="memo-group">
+                        <div class="memo-group-title">🌊 遠征先候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="destination" value="メルトール海峡"><span>メルトール海峡</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="destination" value="サベネア近海"><span>サベネア近海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="destination" value="紅玉海"><span>紅玉海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="destination" value="セイレーン海"><span>セイレーン海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="destination" value="北洋"><span>北洋</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">⚔️ ジョブ候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="job" value="ナイト"><span>ナイト</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="job" value="白魔道士"><span>白魔道士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="job" value="竜騎士"><span>竜騎士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="job" value="吟遊詩人"><span>吟遊詩人</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="job" value="赤魔道士"><span>赤魔道士</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">💎 成果物候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="product" value="オオヌシ"><span>オオヌシ</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="product" value="ウォータークリスタル"><span>ウォータークリスタル</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="product" value="ホワイトパール"><span>ホワイトパール</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="product" value="玉手箱"><span>玉手箱</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="0" data-kind="product" value="沈没船の財宝"><span>沈没船の財宝</span></label>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="memo-shark">
+                <h3><img class="shark-icon" src="komantaro.png" alt="">コマン太郎</h3>
+                <div class="memo-groups">
+                    <div class="memo-group">
+                        <div class="memo-group-title">🌊 遠征先候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="destination" value="メルトール海峡"><span>メルトール海峡</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="destination" value="サベネア近海"><span>サベネア近海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="destination" value="紅玉海"><span>紅玉海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="destination" value="セイレーン海"><span>セイレーン海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="destination" value="北洋"><span>北洋</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">⚔️ ジョブ候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="job" value="ナイト"><span>ナイト</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="job" value="白魔道士"><span>白魔道士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="job" value="竜騎士"><span>竜騎士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="job" value="吟遊詩人"><span>吟遊詩人</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="job" value="赤魔道士"><span>赤魔道士</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">💎 成果物候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="product" value="オオヌシ"><span>オオヌシ</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="product" value="ウォータークリスタル"><span>ウォータークリスタル</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="product" value="ホワイトパール"><span>ホワイトパール</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="product" value="玉手箱"><span>玉手箱</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="1" data-kind="product" value="沈没船の財宝"><span>沈没船の財宝</span></label>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="memo-shark">
+                <h3><img class="shark-icon" src="sharks.png" alt="">シャークス</h3>
+                <div class="memo-groups">
+                    <div class="memo-group">
+                        <div class="memo-group-title">🌊 遠征先候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="destination" value="メルトール海峡"><span>メルトール海峡</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="destination" value="サベネア近海"><span>サベネア近海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="destination" value="紅玉海"><span>紅玉海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="destination" value="セイレーン海"><span>セイレーン海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="destination" value="北洋"><span>北洋</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">⚔️ ジョブ候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="job" value="ナイト"><span>ナイト</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="job" value="白魔道士"><span>白魔道士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="job" value="竜騎士"><span>竜騎士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="job" value="吟遊詩人"><span>吟遊詩人</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="job" value="赤魔道士"><span>赤魔道士</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">💎 成果物候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="product" value="オオヌシ"><span>オオヌシ</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="product" value="ウォータークリスタル"><span>ウォータークリスタル</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="product" value="ホワイトパール"><span>ホワイトパール</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="product" value="玉手箱"><span>玉手箱</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="2" data-kind="product" value="沈没船の財宝"><span>沈没船の財宝</span></label>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="memo-shark">
+                <h3><img class="shark-icon" src="danmako.png" alt="">ダンマ・コー</h3>
+                <div class="memo-groups">
+                    <div class="memo-group">
+                        <div class="memo-group-title">🌊 遠征先候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="destination" value="メルトール海峡"><span>メルトール海峡</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="destination" value="サベネア近海"><span>サベネア近海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="destination" value="紅玉海"><span>紅玉海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="destination" value="セイレーン海"><span>セイレーン海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="destination" value="北洋"><span>北洋</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">⚔️ ジョブ候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="job" value="ナイト"><span>ナイト</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="job" value="白魔道士"><span>白魔道士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="job" value="竜騎士"><span>竜騎士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="job" value="吟遊詩人"><span>吟遊詩人</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="job" value="赤魔道士"><span>赤魔道士</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">💎 成果物候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="product" value="オオヌシ"><span>オオヌシ</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="product" value="ウォータークリスタル"><span>ウォータークリスタル</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="product" value="ホワイトパール"><span>ホワイトパール</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="product" value="玉手箱"><span>玉手箱</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="3" data-kind="product" value="沈没船の財宝"><span>沈没船の財宝</span></label>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="memo-shark">
+                <h3><img class="shark-icon" src="fukahire.png" alt="">フカヒレ</h3>
+                <div class="memo-groups">
+                    <div class="memo-group">
+                        <div class="memo-group-title">🌊 遠征先候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="destination" value="メルトール海峡"><span>メルトール海峡</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="destination" value="サベネア近海"><span>サベネア近海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="destination" value="紅玉海"><span>紅玉海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="destination" value="セイレーン海"><span>セイレーン海</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="destination" value="北洋"><span>北洋</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">⚔️ ジョブ候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="job" value="ナイト"><span>ナイト</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="job" value="白魔道士"><span>白魔道士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="job" value="竜騎士"><span>竜騎士</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="job" value="吟遊詩人"><span>吟遊詩人</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="job" value="赤魔道士"><span>赤魔道士</span></label>
+                        </div>
+                    </div>
+                    <div class="memo-group">
+                        <div class="memo-group-title">💎 成果物候補</div>
+                        <div class="memo-options">
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="product" value="オオヌシ"><span>オオヌシ</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="product" value="ウォータークリスタル"><span>ウォータークリスタル</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="product" value="ホワイトパール"><span>ホワイトパール</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="product" value="玉手箱"><span>玉手箱</span></label>
+                            <label class="memo-choice"><input type="checkbox" data-shark="4" data-kind="product" value="沈没船の財宝"><span>沈没船の財宝</span></label>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="section scratchpad-section">
+        <div class="section-title">自由メモ</div>
+        <p class="memo-description">気づいたことや途中の推理を自由に書き留めておけます。</p>
+        <textarea id="free-notes" class="free-notes" rows="5" placeholder="ここに自由にメモを書けます……"></textarea>
+    </section>
+
+    <section class="answer answer-form">
+        <div class="answer-label">YOUR ANSWER</div>
+        <p class="answer-prompt">5匹すべての遠征先・ジョブ・成果物を導き出してください。</p>
+
+        <div class="answer-shark-list">
+
+            <div class="answer-shark-row">
+                <h3><img class="shark-icon" src="samekichi.png" alt="">サメ吉</h3>
+                <div class="answer-fields">
+                    <label>🌊 遠征先
+                        <select id="answer-0-destination">
+                            <option value="">選択してください</option>
+                            <option value="メルトール海峡">メルトール海峡</option>
+                            <option value="サベネア近海">サベネア近海</option>
+                            <option value="紅玉海">紅玉海</option>
+                            <option value="セイレーン海">セイレーン海</option>
+                            <option value="北洋">北洋</option>
+                        </select>
+                    </label>
+                    <label>⚔️ ジョブ
+                        <select id="answer-0-job">
+                            <option value="">選択してください</option>
+                            <option value="ナイト">ナイト</option>
+                            <option value="白魔道士">白魔道士</option>
+                            <option value="竜騎士">竜騎士</option>
+                            <option value="吟遊詩人">吟遊詩人</option>
+                            <option value="赤魔道士">赤魔道士</option>
+                        </select>
+                    </label>
+                    <label>💎 成果物
+                        <select id="answer-0-product">
+                            <option value="">選択してください</option>
+                            <option value="オオヌシ">オオヌシ</option>
+                            <option value="ウォータークリスタル">ウォータークリスタル</option>
+                            <option value="ホワイトパール">ホワイトパール</option>
+                            <option value="玉手箱">玉手箱</option>
+                            <option value="沈没船の財宝">沈没船の財宝</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="answer-shark-row">
+                <h3><img class="shark-icon" src="komantaro.png" alt="">コマン太郎</h3>
+                <div class="answer-fields">
+                    <label>🌊 遠征先
+                        <select id="answer-1-destination">
+                            <option value="">選択してください</option>
+                            <option value="メルトール海峡">メルトール海峡</option>
+                            <option value="サベネア近海">サベネア近海</option>
+                            <option value="紅玉海">紅玉海</option>
+                            <option value="セイレーン海">セイレーン海</option>
+                            <option value="北洋">北洋</option>
+                        </select>
+                    </label>
+                    <label>⚔️ ジョブ
+                        <select id="answer-1-job">
+                            <option value="">選択してください</option>
+                            <option value="ナイト">ナイト</option>
+                            <option value="白魔道士">白魔道士</option>
+                            <option value="竜騎士">竜騎士</option>
+                            <option value="吟遊詩人">吟遊詩人</option>
+                            <option value="赤魔道士">赤魔道士</option>
+                        </select>
+                    </label>
+                    <label>💎 成果物
+                        <select id="answer-1-product">
+                            <option value="">選択してください</option>
+                            <option value="オオヌシ">オオヌシ</option>
+                            <option value="ウォータークリスタル">ウォータークリスタル</option>
+                            <option value="ホワイトパール">ホワイトパール</option>
+                            <option value="玉手箱">玉手箱</option>
+                            <option value="沈没船の財宝">沈没船の財宝</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="answer-shark-row">
+                <h3><img class="shark-icon" src="sharks.png" alt="">シャークス</h3>
+                <div class="answer-fields">
+                    <label>🌊 遠征先
+                        <select id="answer-2-destination">
+                            <option value="">選択してください</option>
+                            <option value="メルトール海峡">メルトール海峡</option>
+                            <option value="サベネア近海">サベネア近海</option>
+                            <option value="紅玉海">紅玉海</option>
+                            <option value="セイレーン海">セイレーン海</option>
+                            <option value="北洋">北洋</option>
+                        </select>
+                    </label>
+                    <label>⚔️ ジョブ
+                        <select id="answer-2-job">
+                            <option value="">選択してください</option>
+                            <option value="ナイト">ナイト</option>
+                            <option value="白魔道士">白魔道士</option>
+                            <option value="竜騎士">竜騎士</option>
+                            <option value="吟遊詩人">吟遊詩人</option>
+                            <option value="赤魔道士">赤魔道士</option>
+                        </select>
+                    </label>
+                    <label>💎 成果物
+                        <select id="answer-2-product">
+                            <option value="">選択してください</option>
+                            <option value="オオヌシ">オオヌシ</option>
+                            <option value="ウォータークリスタル">ウォータークリスタル</option>
+                            <option value="ホワイトパール">ホワイトパール</option>
+                            <option value="玉手箱">玉手箱</option>
+                            <option value="沈没船の財宝">沈没船の財宝</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="answer-shark-row">
+                <h3><img class="shark-icon" src="danmako.png" alt="">ダンマ・コー</h3>
+                <div class="answer-fields">
+                    <label>🌊 遠征先
+                        <select id="answer-3-destination">
+                            <option value="">選択してください</option>
+                            <option value="メルトール海峡">メルトール海峡</option>
+                            <option value="サベネア近海">サベネア近海</option>
+                            <option value="紅玉海">紅玉海</option>
+                            <option value="セイレーン海">セイレーン海</option>
+                            <option value="北洋">北洋</option>
+                        </select>
+                    </label>
+                    <label>⚔️ ジョブ
+                        <select id="answer-3-job">
+                            <option value="">選択してください</option>
+                            <option value="ナイト">ナイト</option>
+                            <option value="白魔道士">白魔道士</option>
+                            <option value="竜騎士">竜騎士</option>
+                            <option value="吟遊詩人">吟遊詩人</option>
+                            <option value="赤魔道士">赤魔道士</option>
+                        </select>
+                    </label>
+                    <label>💎 成果物
+                        <select id="answer-3-product">
+                            <option value="">選択してください</option>
+                            <option value="オオヌシ">オオヌシ</option>
+                            <option value="ウォータークリスタル">ウォータークリスタル</option>
+                            <option value="ホワイトパール">ホワイトパール</option>
+                            <option value="玉手箱">玉手箱</option>
+                            <option value="沈没船の財宝">沈没船の財宝</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="answer-shark-row">
+                <h3><img class="shark-icon" src="fukahire.png" alt="">フカヒレ</h3>
+                <div class="answer-fields">
+                    <label>🌊 遠征先
+                        <select id="answer-4-destination">
+                            <option value="">選択してください</option>
+                            <option value="メルトール海峡">メルトール海峡</option>
+                            <option value="サベネア近海">サベネア近海</option>
+                            <option value="紅玉海">紅玉海</option>
+                            <option value="セイレーン海">セイレーン海</option>
+                            <option value="北洋">北洋</option>
+                        </select>
+                    </label>
+                    <label>⚔️ ジョブ
+                        <select id="answer-4-job">
+                            <option value="">選択してください</option>
+                            <option value="ナイト">ナイト</option>
+                            <option value="白魔道士">白魔道士</option>
+                            <option value="竜騎士">竜騎士</option>
+                            <option value="吟遊詩人">吟遊詩人</option>
+                            <option value="赤魔道士">赤魔道士</option>
+                        </select>
+                    </label>
+                    <label>💎 成果物
+                        <select id="answer-4-product">
+                            <option value="">選択してください</option>
+                            <option value="オオヌシ">オオヌシ</option>
+                            <option value="ウォータークリスタル">ウォータークリスタル</option>
+                            <option value="ホワイトパール">ホワイトパール</option>
+                            <option value="玉手箱">玉手箱</option>
+                            <option value="沈没船の財宝">沈没船の財宝</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" id="check-answer">回答する</button>
+        <p id="answer-feedback" class="answer-feedback" aria-live="polite"></p>
+
+        <div id="password-result" class="password-result" hidden>
+            <div>MISSION CLEAR</div>
+            <code>c0MM@nDA</code>
+        </div>
+    </section>
+
+    <section class="answer" style="display:none">
+        <div class="answer-label">YOUR MISSION</div>
+        <p>
+            すべてのヒントを整理して、フカヒレの遠征先・ジョブ・成果物を導き出そう！
+        </p>
+    </section>
+
+    <footer class="footer">
+        THE JOURNEY OF THE COMMANDER SHARKS
+    </footer>
+
+</main>
+
+<script>
+(() => {
+  const sharks = [
+    { destination: "サベネア近海", job: "白魔道士", product: "オオヌシ" },
+    { destination: "メルトール海峡", job: "ナイト", product: "ホワイトパール" },
+    { destination: "紅玉海", job: "竜騎士", product: "玉手箱" },
+    { destination: "北洋", job: "赤魔道士", product: "ウォータークリスタル" },
+    { destination: "セイレーン海", job: "吟遊詩人", product: "沈没船の財宝" }
+  ];
+
+  const kinds = ["destination", "job", "product"];
+  const button = document.getElementById("check-answer");
+  const feedback = document.getElementById("answer-feedback");
+  const result = document.getElementById("password-result");
+
+  const answerSelects = sharks.flatMap((_, sharkIndex) =>
+    kinds.map(kind => document.getElementById(`answer-${sharkIndex}-${kind}`))
+  );
+
+  button.addEventListener("click", () => {
+    const allFilled = answerSelects.every(select => select && select.value);
+
+    if (!allFilled) {
+      result.hidden = true;
+      feedback.textContent = "5匹すべての遠征先・ジョブ・成果物を入力してください。";
+      return;
+    }
+
+    const isCorrect = sharks.every((answer, sharkIndex) =>
+      kinds.every(kind =>
+        document.getElementById(`answer-${sharkIndex}-${kind}`).value === answer[kind]
+      )
+    );
+
+    result.hidden = !isCorrect;
+
+    feedback.textContent = isCorrect
+      ? "全問正解！パスワードを獲得しました。"
+      : "まだ正解ではありません。5匹それぞれの組み合わせを見直してみましょう。";
+  });
+
+  answerSelects.forEach(select => {
+    select.addEventListener("change", () => {
+      result.hidden = true;
+      feedback.textContent = "";
+    });
+  });
+
+  document.getElementById("clear-memo").addEventListener("click", () => {
+    document.querySelectorAll('.memo-sharks input[type="checkbox"]').forEach(box => {
+      box.checked = false;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
