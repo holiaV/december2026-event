@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>レポリット月面徒競走</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Zen+Old+Mincho:wght@500;600;700;800&display=swap');
+
+:root {
+    --night: #171b35;
+    --night-soft: #22294a;
+    --panel: #292f52;
+    --panel-light: #343d65;
+    --moon: #e7e2ff;
+    --lavender: #b9b2ed;
+    --lavender-light: #d9d4ff;
+    --gold: #e5c987;
+    --text: #f4f1ff;
+    --muted: #b9bad2;
+    --line: rgba(205, 199, 255, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 38px 18px 65px;
+    color: var(--text);
+    font-family: "Noto Sans JP", sans-serif;
+    line-height: 1.9;
+    background:
+        radial-gradient(ellipse at 50% -8%, rgba(157, 151, 226, 0.28), transparent 48%),
+        radial-gradient(circle at 12% 25%, rgba(224, 207, 155, 0.08) 0 1px, transparent 2px),
+        radial-gradient(circle at 83% 42%, rgba(224, 207, 155, 0.10) 0 1px, transparent 2px),
+        linear-gradient(180deg, #171b35 0%, #202647 52%, #151a32 100%);
+}
+
+.container { max-width: 900px; margin: 0 auto; }
+
+.hero {
+    position: relative;
+    text-align: center;
+    padding: 24px 10px 34px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hero-label {
+    color: var(--lavender);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .32em;
+}
+
+.hero-icon {
+    margin: 17px 0 4px;
+    font-size: 54px;
+    filter: drop-shadow(0 5px 15px rgba(185,178,237,.28));
+}
+
+.hero h1 {
+    margin: 0;
+    color: #fffdf4;
+    font-family: "Zen Old Mincho", serif;
+    font-size: clamp(27px, 5vw, 43px);
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.hero-subtitle {
+    margin-top: 9px;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: .28em;
+}
+
+.hero-decoration {
+    width: 100px;
+    height: 2px;
+    margin: 22px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.intro {
+    margin-top: 28px;
+    padding: 26px 30px;
+    background: rgba(41, 47, 82, .88);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 9px 30px rgba(0,0,0,.18);
+}
+
+.section-label {
+    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .2em;
+}
+
+.intro p { margin: 7px 0; font-size: 14px; }
+
+.mission {
+    margin-top: 17px;
+    padding: 14px 17px;
+    color: var(--lavender-light);
+    font-weight: 600;
+    background: rgba(185,178,237,.09);
+    border-left: 3px solid var(--lavender);
+    border-radius: 4px;
+}
+
+.section { margin-top: 35px; }
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: var(--moon);
+    font-family: "Zen Old Mincho", serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+
+.section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.runners {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+}
+
+.runner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 12px 16px;
+    background: rgba(41,47,82,.78);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+
+.runner:last-child { grid-column: 1 / -1; }
+
+.runner-icon {
+    display: block;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    border-radius: 50%;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,.2));
+}
+
+.runner-name {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.runner-no {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .12em;
+}
+
+.testimonies { display: grid; gap: 12px; }
+
+.card {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    overflow: hidden;
+    background: rgba(41,47,82,.88);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.10);
+    transition: border-color .2s, transform .2s;
+}
+
+.card:hover {
+    border-color: rgba(229,201,135,.58);
+    transform: translateY(-1px);
+}
+
+.card-name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 17px 8px;
+    text-align: center;
+    background: linear-gradient(160deg, rgba(185,178,237,.16), rgba(229,201,135,.07));
+    border-right: 1px solid var(--line);
+}
+
+.card-icon {
+    display: block;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,.2));
+}
+
+.card-name strong {
+    color: var(--moon);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.card-content {
+    display: flex;
+    align-items: center;
+    padding: 20px 24px;
+    font-size: 14px;
+}
+
+.card-content p { margin: 0; }
+
+.rules {
+    margin-top: 25px;
+    padding: 21px 25px;
+    background: rgba(23,27,53,.58);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.rules-title {
+    margin-bottom: 8px;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.rules ul { margin: 0; padding-left: 1.35em; font-size: 13px; }
+.rules li { margin: 4px 0; }
+
+.answer {
+    margin-top: 30px;
+    padding: 22px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(75,75,119,.55), rgba(41,47,82,.75));
+    border: 1px solid rgba(229,201,135,.38);
+    border-radius: 12px;
+}
+
+.answer-label {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .25em;
+}
+
+.answer p {
+    margin: 8px 0 0;
+    color: var(--lavender-light);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.footer {
+    margin-top: 34px;
+    padding-top: 18px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: .18em;
+    border-top: 1px solid var(--line);
+}
+
+.answer-form {
+    margin-top: 30px;
+    padding: 24px;
+    background: rgba(41,47,82,.88);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.answer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+.answer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background: rgba(23,27,53,.48);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.answer-row label {
+    font-size: 13px;
+    font-weight: 700;
+}
+.answer-row select {
+    min-width: 100px;
+    padding: 9px 12px;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    background: var(--panel-light);
+    border: 1px solid rgba(205,199,255,.35);
+    border-radius: 6px;
+}
+.answer-row select:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+.submit-answer {
+    display: block;
+    margin: 22px auto 0;
+    padding: 12px 34px;
+    color: var(--night);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    background: linear-gradient(135deg, #f4e9c9, #d7c9f0);
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: transform .2s, filter .2s;
+}
+.submit-answer:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.answer-feedback {
+    min-height: 1.8em;
+    margin: 16px 0 0;
+    text-align: center;
+    color: #ffc4c4;
+    font-size: 13px;
+    font-weight: 700;
+}
+.password-result {
+    display: none;
+    margin-top: 18px;
+    padding: 17px;
+    text-align: center;
+    background: rgba(229,201,135,.12);
+    border: 1px solid rgba(229,201,135,.55);
+    border-radius: 9px;
+}
+.password-result.is-visible { display: block; }
+.password-result p { margin: 0 0 8px; color: var(--gold); font-size: 12px; font-weight: 700; }
+.password-value {
+    color: #fffdf4;
+    font-family: monospace;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    user-select: all;
+}
+
+.memo-section {
+    margin-top: 30px;
+    padding: 24px;
+    background: rgba(41,47,82,.72);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.memo-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+.memo-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 18px;
+}
+.memo-row {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    background: rgba(23,27,53,.48);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.memo-name {
+    color: var(--moon);
+    font-size: 13px;
+    font-weight: 700;
+}
+.memo-ranks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 13px;
+}
+.memo-rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.memo-rank input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+}
+@media (max-width: 620px) {
+    .memo-section { padding: 19px 14px; }
+    .memo-row { grid-template-columns: 1fr; gap: 8px; }
+    .memo-ranks { gap: 8px 12px; }
+}
+
+@media (max-width: 620px) {
+    .answer-form { padding: 19px 15px; }
+    .answer-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+    body { padding: 22px 12px 42px; }
+    .hero { padding-top: 17px; }
+    .hero-icon { font-size: 45px; }
+    .intro { padding: 21px 19px; }
+    .runners { grid-template-columns: 1fr; }
+    .runner:last-child { grid-column: auto; }
+    .card { grid-template-columns: 105px 1fr; }
+    .card-name { padding: 14px 6px; }
+    .card-icon { width: 36px; height: 36px; }
+    .card-name strong { font-size: 10px; }
+    .card-content { padding: 16px 14px; font-size: 12px; }
+    .section-title { font-size: 18px; }
+    .rules { padding: 18px 19px; }
+}
+</style>
+</head>
+<body>
+<main class="container">
+
+    <header class="hero">
+        <div class="hero-label">FINAL FANTASY XIV · MYSTERY RACE</div>
+        <h1>レポリット月面徒競走</h1>
+        <div class="hero-subtitle">LOPORRIT MOON RACE</div>
+        <div class="hero-decoration"></div>
+    </header>
+
+    <section class="intro">
+        <div class="section-label">大会のあらまし</div>
+        <p>
+            月の上で、7匹のレポリットによる大規模なレース大会が開催されました。
+        </p>
+        <p>
+            大会に参加したレポリットたちは、それぞれ自慢の走りを披露し、順位を競いました。
+        </p>
+        <div class="mission">
+            表彰式の前に聞くことができた7匹の証言をもとに、参加者全員の順位を1位から7位まで特定してください！
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">🏁 レース参加者</div>
+        <div class="runners">
+            <div class="runner"><img class="runner-icon" src="runningway.png" alt=""><div><span class="runner-no">RUNNER 01</span><div class="runner-name">ランニングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="floppingway.png" alt=""><div><span class="runner-no">RUNNER 02</span><div class="runner-name">フロッピングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="wobblingway.png" alt=""><div><span class="runner-no">RUNNER 03</span><div class="runner-name">ウォブリングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="surfingway.png" alt=""><div><span class="runner-no">RUNNER 04</span><div class="runner-name">サーフィングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="ridingway.png" alt=""><div><span class="runner-no">RUNNER 05</span><div class="runner-name">ライディングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="hoppingway.png" alt=""><div><span class="runner-no">RUNNER 06</span><div class="runner-name">ホッピングウェイ</div></div></div>
+            <div class="runner"><img class="runner-icon" src="dancingway.png" alt=""><div><span class="runner-no">RUNNER 07</span><div class="runner-name">ダンシングウェイ</div></div></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">7匹の証言</div>
+        <div class="testimonies">
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="runningway.png" alt=""><strong>ランニングウェイ</strong></div>
+                <div class="card-content"><p>「サーフィングウェイとは順位が3つ離れていたよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="floppingway.png" alt=""><strong>フロッピングウェイ</strong></div>
+                <div class="card-content"><p>「ホッピングウェイは僕より上位だったよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="wobblingway.png" alt=""><strong>ウォブリングウェイ</strong></div>
+                <div class="card-content"><p>「僕はフロッピングウェイとライディングウェイの間の順位だったよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="surfingway.png" alt=""><strong>サーフィングウェイ</strong></div>
+                <div class="card-content"><p>「ランニングウェイと僕の順位番号を足すと7になるよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="ridingway.png" alt=""><strong>ライディングウェイ</strong></div>
+                <div class="card-content"><p>「ランニングウェイはホッピングウェイより上位だったよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="hoppingway.png" alt=""><strong>ホッピングウェイ</strong></div>
+                <div class="card-content"><p>「私は5位以内には入っていたよ！」</p></div>
+            </article>
+
+            <article class="card">
+                <div class="card-name"><img class="card-icon" src="dancingway.png" alt=""><strong>ダンシングウェイ</strong></div>
+                <div class="card-content"><p>「ランニングウェイと僕の順位番号を掛けると6になるよ！」</p></div>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="rules">
+        <div class="rules-title">RULES</div>
+        <ul>
+            <li>順位は1位から7位まで。それぞれ1匹ずつです。</li>
+            <li>7匹全員が本当のことを証言しています。</li>
+            <li>証言の内容を組み合わせて、全員の順位を特定してください。</li>
+        </ul>
+    </section>
+
+    <section class="answer">
+        <div class="answer-label">YOUR MISSION</div>
+        <p>7匹の証言を整理して、レースの最終順位を導き出そう！</p>
+    </section>
+
+    <section class="section memo-section">
+        <div class="section-title">✏️ 推理メモ</div>
+        <p class="memo-note">
+            各レポリットが何位になり得るか、候補にチェックを入れて整理しましょう。複数の順位を同時に選択できます。
+            ここでのチェックはメモ用なので、回答フォームには反映されません。
+        </p>
+        <div class="memo-list">
+            <div class="memo-row">
+                <div class="memo-name">ランニングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">フロッピングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">ウォブリングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">サーフィングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">ライディングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">ホッピングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+            <div class="memo-row">
+                <div class="memo-name">ダンシングウェイ</div>
+                <div class="memo-ranks">
+                    <label class="memo-rank"><input type="checkbox">1位</label><label class="memo-rank"><input type="checkbox">2位</label><label class="memo-rank"><input type="checkbox">3位</label><label class="memo-rank"><input type="checkbox">4位</label><label class="memo-rank"><input type="checkbox">5位</label><label class="memo-rank"><input type="checkbox">6位</label><label class="memo-rank"><input type="checkbox">7位</label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section answer-form">
+        <div class="section-title">📝 レースの最終順位を回答</div>
+        <p style="margin:0; font-size:13px; color:var(--muted);">
+            それぞれのレポリットが何位だったのか、順位を選んでください。
+        </p>
+        <form id="race-answer-form">
+            <div class="answer-grid">
+                <div class="answer-row"><label for="rank-running">ランニングウェイ</label><select id="rank-running" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-flopping">フロッピングウェイ</label><select id="rank-flopping" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-wobbling">ウォブリングウェイ</label><select id="rank-wobbling" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-surfing">サーフィングウェイ</label><select id="rank-surfing" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-riding">ライディングウェイ</label><select id="rank-riding" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-hopping">ホッピングウェイ</label><select id="rank-hopping" required><option value="">順位を選択</option></select></div>
+                <div class="answer-row"><label for="rank-dancing">ダンシングウェイ</label><select id="rank-dancing" required><option value="">順位を選択</option></select></div>
+            </div>
+            <button class="submit-answer" type="submit">回答する</button>
+            <p class="answer-feedback" id="answer-feedback" aria-live="polite"></p>
+        </form>
+        <div class="password-result" id="password-result" aria-live="polite">
+            <p>🎉 正解！パスワードを獲得しました</p>
+            <div class="password-value">L0P0rr!t</div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        MOONLIGHT GRAND PRIX · THE SEVEN RUNNERS
+    </footer>
+
+</main>
+
+<script>
+(() => {
+    const correctRanks = {
+        riding: "1",
+        running: "2",
+        dancing: "3",
+        hopping: "4",
+        surfing: "5",
+        wobbling: "6",
+        flopping: "7"
+    };
+
+    const form = document.getElementById("race-answer-form");
+    const feedback = document.getElementById("answer-feedback");
+    const passwordResult = document.getElementById("password-result");
+
+    Object.keys(correctRanks).forEach(name => {
+        const select = document.getElementById(`rank-${name}`);
+        for (let rank = 1; rank <= 7; rank++) {
+            const option = document.createElement("option");
+            option.value = String(rank);
+            option.textContent = `${rank}位`;
+            select.appendChild(option);
+        }
+    });
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const allCorrect = Object.entries(correctRanks).every(([name, rank]) => {
+            return document.getElementById(`rank-${name}`).value === rank;
+        });
+
+        if (allCorrect) {
+            feedback.textContent = "";
+            passwordResult.classList.add("is-visible");
+        } else {
+            passwordResult.classList.remove("is-visible");
+            feedback.textContent = "まだ正解ではないようです。7匹全員の順位をもう一度確認してください。";
+        }
+    });
+
+    form.addEventListener("change", () => {
+        passwordResult.classList.remove("is-visible");
+        feedback.textContent = "";
+    });
+})();
+</script>
+
+</body>
+</html>
