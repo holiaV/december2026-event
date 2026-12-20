@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盗み食いをしたのは誰？ | FC推理クイズ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#f3eee3;
+  --paper:#fffdf7;
+  --ink:#40372d;
+  --muted:#817565;
+  --gold:#b18a4b;
+  --line:#e7ddca
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:40px 18px 70px;
+  background:radial-gradient(ellipse at top,#fffaf0 0%,transparent 65%),var(--bg);
+  color:var(--ink);
+  font-family:"Noto Serif JP",serif;
+  line-height:1.9
+}
+
+.container{max-width:900px;margin:0 auto}
+.header{text-align:center;margin-bottom:35px}
+.header-label{
+  display:inline-block;
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:.25em;
+  font-weight:700;
+  margin-bottom:12px
+}
+.header h1{
+  font-size:clamp(27px,5vw,40px);
+  font-weight:800;
+  letter-spacing:.08em;
+  margin:0
+}
+.header-line{
+  width:70px;
+  height:2px;
+  background:var(--gold);
+  margin:22px auto 0
+}
+
+.intro{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:28px 32px;
+  margin-bottom:28px;
+  box-shadow:0 5px 18px #4b39200d
+}
+.intro-title{
+  font-size:14px;
+  color:var(--gold);
+  font-weight:700;
+  letter-spacing:.15em;
+  margin-bottom:12px
+}
+.intro p{margin:7px 0;font-size:15px}
+.rule{
+  margin-top:20px;
+  padding:14px 18px;
+  background:#f7f1e5;
+  border-left:3px solid var(--gold);
+  border-radius:4px;
+  font-weight:600
+}
+
+.section-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:38px 0 18px;
+  font-size:19px;
+  font-weight:700
+}
+.section-heading:after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line)
+}
+
+.testimony-list{display:grid;gap:16px}
+
+.card{
+  display:grid;
+  grid-template-columns:105px 1fr;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 3px 12px #4b39200a
+}
+
+.card-name{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px 10px;
+  background:var(--accent-bg);
+  border-right:1px solid var(--line)
+}
+
+.character-icon{
+  width:68px;
+  height:68px;
+  object-fit:contain;
+  display:block;
+  margin-bottom:7px
+}
+
+.chocobo-name{
+  font-size:14px;
+  font-weight:800;
+  color:var(--accent);
+  white-space:nowrap
+}
+
+.card-content{padding:23px 27px;font-size:14px}
+.card-content p{margin:0 0 10px}
+.card-content p:last-child{margin-bottom:0}
+
+.yellow{--accent:#a77a1c;--accent-bg:#fbf3dc}
+.red{--accent:#b64d42;--accent-bg:#f9e9e6}
+.blue{--accent:#477aab;--accent-bg:#e9f1f8}
+.black{--accent:#292929;--accent-bg:#eeeae7}
+.white{--accent:#929292;--accent-bg:#f0f0eb}
+
+.name-yellow{color:#a77a1c;font-weight:800}
+.name-red{color:#b64d42;font-weight:800}
+.name-blue{color:#477aab;font-weight:800}
+.name-black{color:#292929;font-weight:800}
+.name-white{color:#929292;font-weight:800}
+
+.panel{
+  margin-top:28px;
+  padding:25px 28px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:0 5px 18px #4b39200d
+}
+.panel h2{font-size:19px;margin:0 0 8px}
+.panel-note{
+  font-size:13px;
+  color:var(--muted);
+  margin:0 0 18px
+}
+
+.memo-row{
+  display:grid;
+  grid-template-columns:150px 1fr;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line)
+}
+.memo-row:last-child{border-bottom:0}
+
+.memo-name{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-weight:800
+}
+.memo-icon{
+  width:42px;
+  height:42px;
+  object-fit:contain
+}
+
+.memo-options{display:flex;flex-wrap:wrap;gap:12px 18px}
+.memo-options label,.answer-options label{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+  font-size:14px
+}
+.memo-options input,.answer-options input{
+  accent-color:var(--gold);
+  width:17px;
+  height:17px
+}
+
+.answer-options{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+  gap:12px 16px;
+  margin:18px 0
+}
+.answer-options label{
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fffefa
+}
+.answer-icon{
+  width:34px;
+  height:34px;
+  object-fit:contain
+}
+
+.submit{
+  display:block;
+  margin:20px auto 0;
+  padding:12px 30px;
+  border:0;
+  border-radius:7px;
+  background:#9d7943;
+  color:white;
+  font:700 15px "Noto Serif JP",serif;
+  cursor:pointer
+}
+.submit:hover{background:#826235}
+
+.result{
+  display:none;
+  margin-top:18px;
+  padding:15px;
+  text-align:center;
+  border-radius:8px;
+  font-weight:700
+}
+.result.success{
+  display:block;
+  background:#edf5e9;
+  color:#41623a;
+  border:1px solid #cbdcc3
+}
+.result.error{
+  display:block;
+  background:#f8eee8;
+  color:#8b4e38;
+  border:1px solid #e8d0c3
+}
+.password{
+  display:block;
+  font-size:22px;
+  letter-spacing:.04em;
+  margin-top:6px
+}
+
+.footer{
+  margin-top:35px;
+  padding:22px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  border-top:1px solid var(--line)
+}
+.footer strong{
+  display:block;
+  color:var(--gold);
+  font-size:15px;
+  letter-spacing:.12em;
+  margin-bottom:5px
+}
+
+@media(max-width:600px){
+  body{padding:25px 12px 45px}
+  .intro,.panel{padding:22px 20px}
+  .card{grid-template-columns:88px 1fr}
+  .card-name{padding:15px 5px}
+  .character-icon{width:58px;height:58px}
+  .chocobo-name{font-size:12px}
+  .card-content{padding:18px 15px;font-size:13px}
+  .memo-row{grid-template-columns:1fr;gap:5px}
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<header class="header">
+  <div class="header-label">FINAL FANTASY XIV · MYSTERY QUIZ</div>
+  <h1>盗み食いをしたのは誰？</h1>
+  <div class="header-line"></div>
+</header>
+
+<section class="intro">
+  <div class="intro-title">事件のあらまし</div>
+  <p>フリーカンパニーのハウスで大事に育てていた貴重な<strong>「サベネアの野菜」</strong>が２つ、食べられてしまいました。</p>
+  <div class="rule">犯人は２匹、犯人は自分が犯人だとバレないように嘘の証言をしています。</div>
+  <p style="margin-top:18px">以下の証言を聞いて、誰が野菜を食べてしまったのか推理してください。</p>
+</section>
+
+<div class="section-heading">チョコボたちの証言</div>
+
+<section class="testimony-list">
+
+<article class="card yellow">
+  <div class="card-name">
+    <img class="character-icon" src="yellow.png" alt="黄チョコボ">
+    <div class="chocobo-name">黄チョコボ</div>
+  </div>
+  <div class="card-content">
+    <p>僕見たんだ、<span class="name-white">白チョコボ</span>が畑の方から歩いてくるのを！</p>
+    <p>そういえば最近あの子、最大レベル上げたいって話していたんだよ。</p>
+    <p>サベネアの野菜で最大レベルがあげられるって教えてくれたんだ。</p>
+    <p>あの子は真面目だからそんなことしなさそうだけど…魔が差しちゃったのかな？</p>
+  </div>
+</article>
+
+<article class="card red">
+  <div class="card-name">
+    <img class="character-icon" src="red.png" alt="赤チョコボ">
+    <div class="chocobo-name">赤チョコボ</div>
+  </div>
+  <div class="card-content">
+    <p>僕は嗅覚にちょっと自信があってね。</p>
+    <p><span class="name-white">白チョコボ</span>か<span class="name-black">黒チョコボ</span>、少なくともどっちか１匹は犯人だよ。</p>
+    <p>彼らの方からほんのりサベネアの野菜の匂いがするんだ。</p>
+    <p>サベネアの野菜の匂いは独特だからね。僕の鼻は誤魔化せないよ。</p>
+  </div>
+</article>
+
+<article class="card blue">
+  <div class="card-name">
+    <img class="character-icon" src="blue.png" alt="青チョコボ">
+    <div class="chocobo-name">青チョコボ</div>
+  </div>
+  <div class="card-content">
+    <p>僕、畑にまだサベネアの野菜があるのを確認してから<span class="name-red">赤チョコボ</span>とはずっと一緒にいたんだ。</p>
+    <p>その間、僕も<span class="name-red">赤チョコボ</span>も畑に近づくことは一度もなかったよ。</p>
+    <p>そういえば、あの時間帯に<span class="name-black">黒チョコボ</span>の姿を見た記憶がないんだよね。</p>
+    <p>だから僕から見て怪しいのは<span class="name-black">黒チョコボ</span>かな。</p>
+  </div>
+</article>
+
+<article class="card black">
+  <div class="card-name">
+    <img class="character-icon" src="black.png" alt="黒チョコボ">
+    <div class="chocobo-name">黒チョコボ</div>
+  </div>
+  <div class="card-content">
+    <p>犯人は<span class="name-red">赤チョコボ</span>に違いないよ。</p>
+    <p>だってあいつが一番食いしん坊だもん。</p>
+    <p>目の前にあんなに美味しそうなサベネアの野菜があって我慢できるわけがないさ。</p>
+    <p>それに<span class="name-red">赤チョコボ</span>は以前、サベネアの野菜を食べてみたいと言っていたんだ。</p>
+  </div>
+</article>
+
+<article class="card white">
+  <div class="card-name">
+    <img class="character-icon" src="white.png" alt="白チョコボ">
+    <div class="chocobo-name">白チョコボ</div>
+  </div>
+  <div class="card-content">
+    <p>私、犯人を見かけたような気がします…</p>
+    <p>でも、辺りはすっかり暗くて色まではハッキリわからなかったんです。</p>
+    <p><span class="name-blue">青チョコボ</span>と<span class="name-black">黒チョコボ</span>のどちらかが犯人だったような気がするんですが、</p>
+    <p>両方だったかもしれません…。曖昧な証言で申し訳ないです…。</p>
+  </div>
+</article>
+
+</section>
+
+<section class="panel">
+  <h2>推理メモ</h2>
+  <p class="panel-note">犯人だと思うチョコボにチェックを入れて、候補を整理しましょう。複数選択できます。このメモは回答判定に影響しません。</p>
+
+  <div class="memo-row">
+    <div class="memo-name"><img class="memo-icon" src="yellow.png" alt="">黄チョコボ</div>
+    <div class="memo-options"><label><input type="checkbox"> 犯人候補</label></div>
+  </div>
+
+  <div class="memo-row">
+    <div class="memo-name"><img class="memo-icon" src="red.png" alt="">赤チョコボ</div>
+    <div class="memo-options"><label><input type="checkbox"> 犯人候補</label></div>
+  </div>
+
+  <div class="memo-row">
+    <div class="memo-name"><img class="memo-icon" src="blue.png" alt="">青チョコボ</div>
+    <div class="memo-options"><label><input type="checkbox"> 犯人候補</label></div>
+  </div>
+
+  <div class="memo-row">
+    <div class="memo-name"><img class="memo-icon" src="black.png" alt="">黒チョコボ</div>
+    <div class="memo-options"><label><input type="checkbox"> 犯人候補</label></div>
+  </div>
+
+  <div class="memo-row">
+    <div class="memo-name"><img class="memo-icon" src="white.png" alt="">白チョコボ</div>
+    <div class="memo-options"><label><input type="checkbox"> 犯人候補</label></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>回答フォーム</h2>
+  <p class="panel-note">犯人だと思うチョコボを２匹選んでください。</p>
+
+  <div class="answer-options">
+    <label><input type="checkbox" name="answer" value="yellow"><img class="answer-icon" src="yellow.png" alt=""> 黄チョコボ</label>
+    <label><input type="checkbox" name="answer" value="red"><img class="answer-icon" src="red.png" alt=""> 赤チョコボ</label>
+    <label><input type="checkbox" name="answer" value="blue"><img class="answer-icon" src="blue.png" alt=""> 青チョコボ</label>
+    <label><input type="checkbox" name="answer" value="black"><img class="answer-icon" src="black.png" alt=""> 黒チョコボ</label>
+    <label><input type="checkbox" name="answer" value="white"><img class="answer-icon" src="white.png" alt=""> 白チョコボ</label>
+  </div>
+
+  <button class="submit" id="submit">回答する</button>
+  <div class="result" id="result" aria-live="polite"></div>
+</section>
+
+<footer class="footer">
+  <strong>YOUR MISSION</strong>
+  ５匹の証言を整理して、真犯人２匹を突き止めよう！
+</footer>
+
+</main>
+
+<script>
+const answers=[...document.querySelectorAll('input[name="answer"]')];
+const result=document.getElementById('result');
+
+answers.forEach(input=>input.addEventListener('change',()=>{
+  if(answers.filter(x=>x.checked).length>2){
+    input.checked=false;
+  }
+  result.className='result';
+  result.textContent='';
+}));
+
+document.getElementById('submit').addEventListener('click',()=>{
+  const selected=answers.filter(x=>x.checked).map(x=>x.value).sort();
+
+  result.className='result';
+
+  if(selected.length!==2){
+    result.textContent='犯人を２匹選択してください。';
+    result.classList.add('error');
+    return;
+  }
+
+  if(selected[0]==='black'&&selected[1]==='yellow'){
+    result.innerHTML='正解です！ パスワードはこちらです。<span class="password">Ch0cob0!</span>';
+    result.classList.add('success');
+  }else{
+    result.textContent='残念、不正解です。証言をもう一度整理してみましょう。';
+    result.classList.add('error');
+  }
+});
+</script>
+
+</body>
+</html>
