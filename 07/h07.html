@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ライアー〇✕クイズ</title>
+<style>
+:root{
+  --bg:#090b10; --panel:#151923; --panel2:#1d2330; --gold:#c9a45b;
+  --gold2:#f0d99a; --red:#8e252c; --text:#f2eee5; --muted:#aaa49a;
+  --line:rgba(201,164,91,.38);
+  --maru-red:#c8323e;
+  --maru-red-light:#f08087;
+  --batsu-blue:#286ba8;
+  --batsu-blue-light:#80b9e8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(111,82,38,.22),transparent 48%),
+    linear-gradient(145deg,#080a0e 0%,#11151e 52%,#08090d 100%);
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;
+  background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.035) 5px 6px);
+}
+.wrap{width:min(100% - 28px,980px);margin:0 auto;padding:28px 0 54px;position:relative}
+header{text-align:center;margin:8px 0 24px}
+.eyebrow{font-size:.78rem;letter-spacing:.38em;color:var(--gold);font-weight:700}
+h1{font-family:serif;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:.12em;margin:9px 0 7px;text-shadow:0 3px 18px #000}
+.subtitle{color:#c4bba9;font-size:.9rem;letter-spacing:.12em}
+.rule{height:1px;width:min(460px,80%);margin:20px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.panel{
+  background:linear-gradient(155deg,rgba(30,35,47,.97),rgba(13,16,23,.98));
+  border:1px solid var(--line);box-shadow:0 18px 55px rgba(0,0,0,.48);
+  padding:clamp(18px,4vw,34px);position:relative;
+}
+.panel:before,.panel:after{content:"";position:absolute;width:22px;height:22px;border-color:var(--gold);opacity:.8}
+.panel:before{top:7px;left:7px;border-top:1px solid;border-left:1px solid}
+.panel:after{bottom:7px;right:7px;border-bottom:1px solid;border-right:1px solid}
+.intro{text-align:center;line-height:1.9;color:#d9d2c5}
+.intro strong{color:var(--gold2)}
+.intro .mark-true{color:var(--maru-red-light)}
+.intro .mark-false{color:var(--batsu-blue-light)}
+button{
+  border:1px solid var(--gold);color:#17130b;background:linear-gradient(#e5c77e,#b88d42);
+  padding:13px 34px;font-size:1rem;font-weight:800;letter-spacing:.18em;cursor:pointer;
+  box-shadow:0 5px 18px #0008;transition:.18s;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.primary{display:block;margin:24px auto 0;min-width:210px}
+.question-card{border:1px solid rgba(201,164,91,.28);background:rgba(5,7,11,.38);padding:clamp(16px,3vw,28px)}
+.q-label{text-align:center;color:var(--gold);font-size:.78rem;letter-spacing:.3em;font-weight:800}
+.question{font-family:serif;text-align:center;font-size:clamp(1.15rem,3.3vw,1.65rem);line-height:1.8;white-space:pre-line;margin:13px auto 22px;max-width:780px}
+.question-image{
+  display:block;
+  width:min(100%,300px);
+  aspect-ratio:1 / 1;
+  height:auto;
+  object-fit:contain;
+  margin:0 auto 26px;
+  background:#050608;
+  border:1px solid rgba(201,164,91,.55);
+  box-shadow:0 12px 32px #000b;
+}
+
+/* 砂時計タイマー */
+.timer-area{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:0 auto 17px;
+  padding:7px 0 3px;
+}
+.hourglass{
+  position:relative;
+  width:76px;
+  height:104px;
+  filter:drop-shadow(0 0 8px rgba(201,164,91,.22));
+  transition:filter .3s;
+}
+.hourglass .frame{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+.hourglass .frame:before,
+.hourglass .frame:after{
+  content:"";
+  position:absolute;
+  left:5px;
+  right:5px;
+  height:5px;
+  background:linear-gradient(90deg,#765323,#f0d99a,#9c7133,#e5c77e,#765323);
+  border:1px solid #d3ad63;
+  box-shadow:0 1px 5px #000;
+}
+.hourglass .frame:before{top:0}
+.hourglass .frame:after{bottom:0}
+.hourglass .rail{
+  position:absolute;
+  top:3px;
+  bottom:3px;
+  width:5px;
+  background:linear-gradient(90deg,#765323,#e5c77e,#9c7133);
+  border:1px solid #c9a45b;
+}
+.hourglass .rail.left{left:7px}
+.hourglass .rail.right{right:7px}
+
+.hourglass .glass{
+  position:absolute;
+  left:13px;
+  right:13px;
+  top:7px;
+  bottom:7px;
+  background:linear-gradient(90deg,rgba(130,150,170,.18),rgba(235,226,196,.13),rgba(130,150,170,.18));
+  border-left:1px solid rgba(240,217,154,.75);
+  border-right:1px solid rgba(240,217,154,.75);
+  clip-path:polygon(0 0,100% 0,58% 44%,58% 56%,100% 100%,0 100%,42% 56%,42% 44%);
+  overflow:hidden;
+}
+.hourglass .sand-top{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:44%;
+  background:linear-gradient(90deg,#9c7133,#f5df91,#c99c49);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;
+  transform:scaleY(var(--sand-progress,1));
+  transition:transform .12s linear;
+  filter:drop-shadow(0 0 4px rgba(240,217,154,.55));
+}
+.hourglass .sand-bottom{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:44%;
+  background:linear-gradient(90deg,#9c7133,#f5df91,#c99c49);
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  transform-origin:bottom center;
+  transform:scaleY(calc(1 - var(--sand-progress,1)));
+  transition:transform .12s linear;
+  filter:drop-shadow(0 0 4px rgba(240,217,154,.55));
+}
+.hourglass .sand-stream{
+  position:absolute;
+  left:calc(50% - 1px);
+  top:43%;
+  width:2px;
+  height:14%;
+  background:linear-gradient(to bottom,#f8e6a6,#c99c49);
+  box-shadow:0 0 5px #f0d99a;
+  transform:scaleY(var(--stream-progress,1));
+  transform-origin:top center;
+  transition:transform .12s linear;
+}
+.hourglass.warning{
+  filter:drop-shadow(0 0 9px rgba(220,55,55,.65));
+  animation:hourglass-warning .65s ease-in-out infinite alternate;
+}
+.hourglass.warning .frame:before,
+.hourglass.warning .frame:after,
+.hourglass.warning .rail{
+  background:linear-gradient(90deg,#651b20,#e05b5b,#8e252c);
+  border-color:#e58b8b;
+}
+.hourglass.warning .sand-top,
+.hourglass.warning .sand-bottom,
+.hourglass.warning .sand-stream{
+  background:linear-gradient(90deg,#8e252c,#ff9a82,#c83b3b);
+  box-shadow:0 0 7px rgba(255,90,90,.7);
+}
+@keyframes hourglass-warning{
+  from{filter:drop-shadow(0 0 5px rgba(220,55,55,.35))}
+  to{filter:drop-shadow(0 0 15px rgba(255,65,65,.85))}
+}
+
+.speakers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:4px 0 22px}
+.speaker{display:flex;align-items:flex-end;gap:12px;min-width:0}
+.speaker.right{flex-direction:row-reverse}
+.speaker img{width:clamp(76px,14vw,126px);height:clamp(100px,18vw,164px);object-fit:contain;object-position:bottom center;flex:0 0 auto;filter:drop-shadow(0 6px 8px #000)}
+.bubble{
+  position:relative;align-self:center;min-height:76px;display:flex;align-items:center;
+  padding:15px 17px;background:linear-gradient(145deg,#f0e8d7,#cfc3aa);color:#211d18;
+  border:2px solid #9c814e;border-radius:15px;line-height:1.65;font-size:clamp(.84rem,2vw,1rem);
+  box-shadow:0 7px 16px #0008;flex:1;
+}
+.speaker.left .bubble:before,.speaker.right .bubble:before{
+  content:"";position:absolute;bottom:18px;width:15px;height:15px;background:#e5dbc7;
+  border-top:2px solid #9c814e;border-left:2px solid #9c814e;transform:rotate(-45deg);
+}
+.speaker.left .bubble:before{left:-9px}
+.speaker.right .bubble:before{right:-9px;transform:rotate(135deg)}
+.answers{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.answer{
+  min-width:130px;
+  padding:15px 24px;
+  font-size:1.35rem;
+  letter-spacing:.08em;
+  color:#fff;
+  text-shadow:0 1px 3px #0008;
+}
+.answer.true{
+  background:linear-gradient(#e35d67,#a92732);
+  border-color:var(--maru-red-light);
+}
+.answer.false{
+  background:linear-gradient(#5b9bd0,#245b91);
+  border-color:var(--batsu-blue-light);
+}
+.feedback{text-align:center;min-height:30px;margin:18px 0 0;font-weight:800;letter-spacing:.08em}
+.feedback.good{color:#e3c77e}.feedback.bad{color:#e58b8b}
+.result{text-align:center;padding:12px 4px}
+.result h2{font-family:serif;font-size:2rem;color:var(--gold2);letter-spacing:.15em}
+.password{display:inline-block;margin:15px;padding:12px 26px;border:1px solid var(--gold);background:#090b10;color:#f2d98d;font:800 1.25rem monospace;letter-spacing:.12em}
+.hidden{display:none!important}
+@media(max-width:620px){
+ .wrap{width:min(100% - 18px,980px);padding-top:18px}
+ .speakers{gap:10px}
+ .speaker{gap:7px}
+ .speaker img{width:66px;height:100px}
+ .bubble{padding:11px 12px;font-size:.8rem;min-height:82px}
+ .answers{gap:10px}.answer{min-width:0;flex:1;padding:14px 12px}
+ .hourglass{width:66px;height:92px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">THE LIAR'S TRUTH</div>
+  <h1>ライアー〇✕クイズ</h1>
+  <div class="subtitle">語られる言葉を見極め、真実を選べ。</div>
+  <div class="rule"></div>
+</header>
+
+<section class="panel" id="intro">
+  <div class="intro">
+    これから問われる内容に対して、<br>
+    <strong class="mark-true">〇</strong>か<strong class="mark-false">✕</strong>か、正しいと思う答えを選んでください。<br>
+    間違えたら<strong>最初からやり直し</strong>です。嘘吐きの言葉に惑わされないで。
+  </div>
+  <button class="primary" id="start">挑戦開始</button>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="question-card">
+
+    <div class="timer-area" aria-label="制限時間20秒の砂時計">
+      <div class="hourglass" id="hourglass">
+        <div class="frame">
+          <div class="rail left"></div>
+          <div class="rail right"></div>
+        </div>
+        <div class="glass">
+          <div class="sand-top"></div>
+          <div class="sand-stream"></div>
+          <div class="sand-bottom"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-label" id="qnum">QUESTION 01</div>
+    <div class="question" id="question"></div>
+    <img class="question-image" id="qimage" alt="問題画像">
+    <div class="speakers">
+      <div class="speaker left">
+        <img id="speakerA" src="CW.png" alt="冒険者">
+        <div class="bubble"><div><span id="lineA"></span></div></div>
+      </div>
+      <div class="speaker right">
+        <img id="speakerB" src="HV.png" alt="冒険者">
+        <div class="bubble"><div><span id="lineB"></span></div></div>
+      </div>
+    </div>
+    <div class="answers">
+      <button class="answer true" id="yes">〇</button>
+      <button class="answer false" id="no">✕</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+</section>
+
+<section class="panel hidden" id="result">
+  <div class="result" id="resultText"></div>
+  <button class="primary" id="retry">もう一度挑戦</button>
+</section>
+</div>
+
+<script>
+const questions = [
+ {id:1,question:"溺れた海豚亭の名前の由来は\n「泳ぎの上手いイルカでも溺れるほど強い酒を出す店」である。",image:"q01.png",answer:true,
+  truth:"確かそんなこと言ってるNPCがいたような…",lie:"いや、確かもっと具体的なエピソードがあったはず"},
+ {id:2,question:"ガレマール帝国軍第XIV軍団の「ネロ・トル・スカエウァ」「リウィア・サス・ユニウス」「リットアティン・サス・アルヴィナ」は\n全員ガレマール帝国出身のガレアン族である。",image:"q02.png",answer:false,
+  truth:"属州出身の幹部も何人かいたはずだよ。",lie:"帝国軍の幹部なんだから、全員ガレアン族でしょ。"},
+ {id:3,question:"忍者の忍術アクション\n劫火滅却の術と氷晶乱流の術\n威力が高いのは劫火滅却の術である。",image:"q03.png",answer:false,
+  truth:"忍者と言ったら氷晶手裏剣でしょ？",lie:"劫火って名前だし高威力に決まってる"},
+ {id:4,question:"ワインポートとエールポート\n西ラノシアにあるのはエールポートである。",image:"q04.png",answer:true,
+  truth:"確かエールポートが西ラノシアでワインポートが東ラノシアであってたはず。",lie:"いや、逆だよ。ワインポートが西ラノシアでエールポートが東ラノシア。"},
+ {id:5,question:"このアイテムが採取できるのは\n嘆きの海である。",image:"q05.png",answer:false,
+  truth:"確か青い森でこんなバナナを見かけたような",lie:"あそこは異常な環境だしこんなバナナがあってもおかしくない"},
+ {id:6,question:"彼の名前はサンクレットである。",image:"q06.png",answer:false,
+  truth:"サンクレッドだよ。",lie:"サンクレットでしょ。"},
+ {id:7,question:"このキャラクターに光の戦士はストーリーで２度以上敗北している。",image:"q07.png",answer:true,
+  truth:"こいつは確かに苦戦させられたなぁ…",lie:"負けイベは確か１回きりじゃなかったっけ？"},
+ {id:8,question:"サリャク灯台、リムレーン灯台、オシュオン灯台\nこれらは全てラノシア大陸に存在する。",image:"q08.png",answer:false,
+  truth:"あれ…そんな名前の灯台あったっけ…？",lie:"確か低地ラノシアにそれぞれちゃんとあったはず"},
+ {id:9,question:"マンボウ系のヌシであるヘルムズマンズハンドとモラ・テクタ\nヘルムズマンズハンドは水槽で飼うことが出来るが\nモラ・テクタは水槽で飼うことが出来ない。",image:"q09.png",answer:true,
+  truth:"うちで泳いでるのはヘルムズマンズハンドで間違いない",lie:"モラ・テクタは微妙にデザイン違うからちゃんと別枠で用意されている"},
+ {id:10,question:"このキュートなサメの名前はコマンダー・シャークである。",image:"q10.png",answer:true,
+  truth:"かわいい",lie:"かわいい"}
+];
+
+const TIME_LIMIT = 20;
+const WARNING_TIME = 5;
+
+const adventurerImages = [
+ "CW.png",
+ "HV.png",
+ "KK.png",
+ "LO.png",
+ "MC.png",
+ "ML.png",
+ "SM.png",
+ "SW.png"
+];
+
+let deck=[],index=0,streak=0,locked=false;
+let timerInterval=null;
+let questionStartedAt=0;
+
+const $=id=>document.getElementById(id);
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+
+function stopTimer(){
+ if(timerInterval!==null){
+  clearInterval(timerInterval);
+  timerInterval=null;
+ }
+}
+
+function updateHourglass(remaining){
+ const progress=Math.max(0,Math.min(1,remaining/TIME_LIMIT));
+ const hourglass=$("hourglass");
+
+ hourglass.style.setProperty("--sand-progress",progress);
+ hourglass.style.setProperty("--stream-progress",remaining>0?1:0);
+ hourglass.classList.toggle("warning",remaining<=WARNING_TIME);
+}
+
+function startTimer(){
+ stopTimer();
+
+ questionStartedAt=Date.now();
+ updateHourglass(TIME_LIMIT);
+
+ timerInterval=setInterval(()=>{
+  const elapsed=(Date.now()-questionStartedAt)/1000;
+  const remaining=Math.max(0,TIME_LIMIT-elapsed);
+
+  updateHourglass(remaining);
+
+  if(remaining<=0){
+   stopTimer();
+   timeUp();
+  }
+ },50);
+}
+
+function timeUp(){
+ if(locked)return;
+
+ locked=true;
+ $("yes").disabled=$("no").disabled=true;
+ $("feedback").textContent="TIME UP";
+ $("feedback").className="feedback bad";
+
+ setTimeout(()=>finish(false),900);
+}
+
+function begin(){
+ stopTimer();
+
+ deck=shuffle(questions).slice(0,5);
+ index=0;
+ streak=0;
+ locked=false;
+
+ $("intro").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("game").classList.remove("hidden");
+
+ showQuestion();
+}
+
+function showQuestion(){
+ const q=deck[index];
+ locked=false;
+
+ $("qnum").textContent=`QUESTION ${String(index+1).padStart(2,"0")}`;
+ $("question").textContent=q.question;
+
+ $("qimage").src=q.image;
+ $("qimage").onerror=()=>{$("qimage").style.display="none"};
+ $("qimage").onload=()=>{$("qimage").style.display="block"};
+
+ // 左右の冒険者画像をランダムに選択（同じ画像は使わない）
+ const shuffledImages=shuffle(adventurerImages);
+ $("speakerA").src=shuffledImages[0];
+ $("speakerB").src=shuffledImages[1];
+
+ // 真実を話す側は問題ごとに左右を入れ替える
+ const truthLeft=q.id%2===1;
+ $("lineA").textContent=truthLeft?q.truth:q.lie;
+ $("lineB").textContent=truthLeft?q.lie:q.truth;
+
+ $("feedback").textContent="";
+ $("feedback").className="feedback";
+ $("yes").disabled=$("no").disabled=false;
+
+ startTimer();
+}
+
+function answer(value){
+ if(locked)return;
+
+ locked=true;
+ stopTimer();
+
+ $("yes").disabled=$("no").disabled=true;
+
+ const correct=value===deck[index].answer;
+
+ if(correct){
+  streak++;
+  $("feedback").textContent="正解。";
+  $("feedback").classList.add("good");
+
+  setTimeout(()=>{
+   index++;
+   if(index>=5)finish(true);
+   else showQuestion();
+  },850);
+
+ }else{
+  $("feedback").textContent="不正解。";
+  $("feedback").classList.add("bad");
+
+  setTimeout(()=>finish(false),1100);
+ }
+}
+
+function finish(success){
+ stopTimer();
+
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ $("retry").style.display = success ? "none" : "block";
+
+ $("resultText").innerHTML=success
+  ?'<h2>CHALLENGE CLEAR</h2><p>見事、真実を見抜きました。</p><div class="password">L!4R_0-X</div><p>このパスワードを記録してください。</p>'
+  :'<h2>CHALLENGE FAILED</h2><p>真実を見抜けなかったようです。</p><p>もう一度、最初から挑戦してください。</p>';
+}
+
+$("start").addEventListener("click",begin);
+
+$("retry").addEventListener("click",()=>{
+ stopTimer();
+ $("result").classList.add("hidden");
+ $("intro").classList.remove("hidden");
+});
+
+$("yes").addEventListener("click",()=>answer(true));
+$("no").addEventListener("click",()=>answer(false));
+</script>
+</body>
+</html>
